@@ -1,0 +1,2711 @@
+"*": |-
+  翻訳者への注意: 未翻訳のキーには先頭にアスタリスク (*) が付いています。翻訳したらアスタリスクを削除してください。プレースホルダ (%s、%i、%f などの % 記号とそれに続く書式指定文字列) はそのまま保持してください。
+"!author": |-
+  NoBeggingCal Contributors
+"!language": |-
+  日本語
+"!language_name": |-
+  JAPANESE
+"3dlut": |-
+  3D LUT
+"3dlut.1dlut.videolut.nonlinear": |-
+  ディスプレイデバイスのビデオカードガンマテーブル 1D LUT キャリブレーションが非線形ですが、3D LUT には 1D LUT キャリブレーションが適用済みです。3D LUT を使用する前に手動でビデオカードガンマテーブルを線形にリセットするか、キャリブレーションを適用しない 3D LUT を作成してください（後者を行うには、「オプション」メニューの「詳細オプションを表示」を有効にし、3D LUT 設定で「キャリブレーションを適用 (vcgt)」および「プロファイリング後に 3D LUT を作成」を無効にしてから、新しい 3D LUT を作成します）。
+"3dlut.bitdepth.input": |-
+  3D LUT 入力ビット深度
+"3dlut.bitdepth.output": |-
+  3D LUT 出力ビット深度
+"3dlut.confirm_relcol_rendering_intent": |-
+  3D LUT でも測定された白色点を使用しますか（3D LUT レンダリングインテントは「相対的な色域を維持」に設定されます）？
+"3dlut.content.colorspace": |-
+  コンテンツ色空間
+"3dlut.create": |-
+  3D LUT を作成...
+"3dlut.create_after_profiling": |-
+  プロファイリング後に 3D LUT を作成
+"3dlut.enable": |-
+  3D LUT を有効にする
+"3dlut.encoding.input": |-
+  入力エンコーディング
+"3dlut.encoding.output": |-
+  出力エンコーディング
+"3dlut.encoding.output.warning.madvr": |-
+  警告: この出力エンコーディングは推奨されません。madVR の「Devices」→「%s」→「Properties」で「TV levels (16-235)」に設定されていない場合、クリッピングが発生します。自己責任で使用してください！
+"3dlut.encoding.type_2": |-
+  TV Rec. 2020 YCbCr UHD
+"3dlut.encoding.type_5": |-
+  TV Rec. 709 1250/50Hz YCbCr HD
+"3dlut.encoding.type_6": |-
+  TV Rec. 601 YCbCr SD
+"3dlut.encoding.type_7": |-
+  TV Rec. 709 1125/60Hz YCbCr HD
+"3dlut.encoding.type_C": |-
+  TV Rec. 2020 定輝度 YCbCr UHD
+"3dlut.encoding.type_T": |-
+  TV RGB 16-235 (WTW クリップ)
+"3dlut.encoding.type_X": |-
+  TV xvYCC Rec. 709 YCbCr HD
+"3dlut.encoding.type_n": |-
+  フルレンジ RGB 0-255
+"3dlut.encoding.type_t": |-
+  TV RGB 16-235
+"3dlut.encoding.type_x": |-
+  TV xvYCC Rec. 601 YCbCr (Rec. 709 原色) SD
+"3dlut.format": |-
+  3D LUT ファイル形式
+"3dlut.format.3dl": |-
+  Autodesk / Kodak (.3dl)
+"3dlut.format.ReShade": |-
+  ReShade (.png, .fx)
+"3dlut.format.cube": |-
+  IRIDAS (.cube)
+"3dlut.format.dcl": |-
+  DeviceControl (.dcl)
+"3dlut.format.eeColor": |-
+  eeColor Processor (.txt)
+"3dlut.format.icc": |-
+  デバイスリンクプロファイル (.icc/.icm)
+"3dlut.format.madVR": |-
+  madVR (.3dlut)
+"3dlut.format.madVR.hdr": |-
+  HDR コンテンツを処理
+"3dlut.format.madVR.hdr.confirm": |-
+  HDR モードでディスプレイをプロファイリング済みである必要があります。ディスプレイが HDR にネイティブ対応していない場合は「キャンセル」をクリックしてください。
+"3dlut.format.madVR.hdr_to_sdr": |-
+  HDR コンテンツを SDR に変換
+"3dlut.format.mga": |-
+  Pandora (.mga)
+"3dlut.format.png": |-
+  PNG (.png)
+"3dlut.format.spi3d": |-
+  Sony Imageworks (.spi3d)
+"3dlut.frame.title": |-
+  3D LUT を作成
+"3dlut.hdr.rolloff.diffuse_white": |-
+  拡散白 (基準 94.38 cd/m²)
+"3dlut.hdr.system_gamma": |-
+  システムガンマ (基準 1.2)
+"3dlut.holder.assign_preset": |-
+  3D LUT をプリセットに割り当て:
+"3dlut.holder.out_of_memory": |-
+  %s の 3D LUT 保存領域が不足しています（最低 %i KB 必要です）。新しい 3D LUT の空き容量を確保するため、%s からいくつか削除してください。詳細は %s のドキュメントを参照してください。
+"3dlut.input.colorspace": |-
+  ソース色空間
+"3dlut.input.profile": |-
+  ソースプロファイル
+"3dlut.install": |-
+  3D LUT をインストール
+"3dlut.install.failure": |-
+  3D LUT のインストールに失敗しました（不明なエラー）。
+"3dlut.install.success": |-
+  3D LUT のインストールに成功しました！
+"3dlut.install.unsupported": |-
+  選択した 3D LUT 形式は 3D LUT のインストールに対応していません。
+"3dlut.madvr.colorspace.unsupported": |-
+  ソース色空間 %s（原色色度 xy 座標: 赤 %.4f %.4f、緑 %.4f %.4f、青 %.4f %.4f）は madVR での自動インストールに対応していません。madVR で手動で 3D LUT を割り当ててください。
+"3dlut.save_as": |-
+  3D LUT に名前を付けて保存...
+"3dlut.settings": |-
+  3D LUT 設定
+"3dlut.size": |-
+  3D LUT 解像度
+"3dlut.tab.enable": |-
+  3D LUT タブを有効にする
+"3dlut.use_abstract_profile": |-
+  抽象（「ルック」）プロファイル
+"CMP_Digital_Target-3.cie": |-
+  CMP Digital Target 3
+"CMP_Digital_Target-4.cie": |-
+  CMP Digital Target 4
+"CMYK_IDEAlliance_ControlStrip_2009.ti1": |-
+  CMYK IDEAlliance Control Strip 2009
+"CMYK_IDEAlliance_ISO_12647-7_Control_Wedge_2013.ti1": |-
+  CMYK IDEAlliance ISO 12647-7 Control Wedge 2013
+"CMYK_ISO_12647-7_outer_gamut.ti1": |-
+  CMYK ISO 12647-7 外側色域
+"ColorChecker.cie": |-
+  ColorChecker
+"ColorCheckerDC.cie": |-
+  ColorChecker DC
+"ColorCheckerPassport.cie": |-
+  ColorChecker Passport
+"ColorCheckerSG.cie": |-
+  ColorChecker SG
+"FograStrip2.ti1": |-
+  Fogra Media Wedge CMYK V2.0
+"FograStrip3.ti1": |-
+  Fogra Media Wedge CMYK V3.0
+"ISO_12646-2008_color_accuracy_and_gray_balance.ti1": |-
+  ISO 12646:2008 色再現性とグレーバランス
+"ISO_14861_color_accuracy_RGB318.ti1": |-
+  ISO 14861:2015 色再現性とグレーバランス
+"QPcard_201.cie": |-
+  QPcard 201
+"QPcard_202.cie": |-
+  QPcard 202
+"SpyderChecker24.cie": |-
+  SpyderCHECKR24 (D65)
+"SpyderChecker.cie": |-
+  SpyderCHECKR (D65)
+"Untethered": |-
+  非接続
+"[rgb]TRC": |-
+  トーン応答曲線
+"aborted": |-
+  ...中止しました。
+"aborting": |-
+  中止しています、お待ちください（数秒かかる場合があります）...
+"abstract_profile": |-
+  抽象プロファイル
+"active_matrix_display": |-
+  アクティブマトリクスディスプレイ
+"adaptive_mode_unavailable": |-
+  適応モードは ArgyllCMS 1.1.0 RC3 以降でのみ利用できます。
+"add": |-
+  追加...
+"adjust_rolloff": |-
+  ロールオフを調整
+"advanced": |-
+  詳細
+"allow_skip_sensor_cal": |-
+  測色器の自己キャリブレーションのスキップを許可
+"ambient.measure": |-
+  環境光を測定
+"ambient.measure.color.unsupported": |-
+  %s: この測色器の環境光センサーは単色のみ対応しているようであるため（照度の読み取り値のみ取得）、環境光の色を判別できませんでした。
+"ambient.measure.light_level.missing": |-
+  照度の読み取り値を取得できませんでした。
+"ambient.set": |-
+  環境光レベルも測定値に設定しますか？
+"app.client.connect": |-
+  スクリプトクライアント %s:%s が接続しました
+"app.client.disconnect": |-
+  スクリプトクライアント %s:%s が切断しました
+"app.client.ignored": |-
+  スクリプトクライアント %s:%s の接続試行を拒否しました: %s
+"app.client.network.disallowed": |-
+  スクリプトクライアント %s:%s の接続試行を拒否しました: ネットワーククライアントは許可されていません。
+"app.confirm_restore_defaults": |-
+  変更を破棄して既定値に戻してもよろしいですか？
+"app.detected": |-
+  %s を検出しました。
+"app.detected.calibration_loading_disabled": |-
+  %s を検出しました。キャリブレーションの読み込みは無効です。
+"app.detection_lost": |-
+  %s が検出されなくなりました。
+"app.detection_lost.calibration_loading_enabled": |-
+  %s が検出されなくなりました。キャリブレーションの読み込みが有効になりました。
+"app.incoming_message": |-
+  %s:%s からスクリプト要求を受信しました: %s
+"app.incoming_message.invalid": |-
+  スクリプト要求が無効です！
+"app.listening": |-
+  %s:%s でスクリプトホストを設定中
+"app.otherinstance": |-
+  %s はすでに実行中です。
+"app.otherinstance.notified": |-
+  すでに実行中のインスタンスに通知しました。
+"apply": |-
+  適用
+"apply_black_output_offset": |-
+  黒出力オフセットを適用 (100%)
+"apply_cal": |-
+  キャリブレーションを適用 (vcgt)
+"apply_cal.error": |-
+  キャリブレーションを適用できませんでした。
+"archive.create": |-
+  圧縮アーカイブを作成...
+"archive.import": |-
+  アーカイブをインポート...
+"archive.include_3dluts": |-
+  アーカイブに 3D LUT ファイルを含めますか（アーカイブファイルサイズが大きくなるため推奨されません）？
+"argyll.debug.warning1": |-
+  このオプションは、デバッグ情報が実際に必要な場合（例: ArgyllCMS 機能のトラブルシューティング）にのみ使用してください！通常は、ソフトウェア開発者が問題の診断や解決を行う際にのみ役立ちます。デバッグ出力を本当に有効にしますか？
+"argyll.debug.warning2": |-
+  通常操作を行う際は、デバッグ出力を無効にすることを忘れないでください。
+"argyll.dir": |-
+  ArgyllCMS 実行ファイルディレクトリ:
+"argyll.dir.invalid": |-
+  ArgyllCMS 実行ファイルが見つかりません！
+  実行ファイル（接頭辞「argyll-」または接尾辞「-argyll」が付いている場合があります）が含まれるディレクトリを選択してください: %s
+"argyll.use_homebrew": |-
+  Homebrew インストールを使用 (%s)
+"argyll.error.detail": |-
+  ArgyllCMS の詳細なエラーメッセージ:
+"argyll.instrument.configuration_files.install": |-
+  ArgyllCMS 測色器設定ファイルをインストール...
+"argyll.instrument.configuration_files.install.success": |-
+  ArgyllCMS 測色器設定ファイルのインストールが完了しました。
+"argyll.instrument.configuration_files.uninstall": |-
+  ArgyllCMS 測色器設定ファイルをアンインストール...
+"argyll.instrument.configuration_files.uninstall.success": |-
+  ArgyllCMS 測色器設定ファイルのアンインストールが完了しました。
+"argyll.instrument.driver.missing": |-
+  測色器用の ArgyllCMS ドライバーがインストールされていないか、正しくインストールされていないようです。Windows のデバイスマネージャーで「Argyll LibUSB-1.0A devices」の下に測色器が表示されているか確認し、必要に応じてドライバーを（再）インストールしてください。インストール手順についてはドキュメントをお読みください。
+"argyll.instrument.drivers.install": |-
+  ArgyllCMS 測色器ドライバーをインストール...
+"argyll.instrument.drivers.install.confirm": |-
+  ArgyllCMS 固有のドライバーをインストールする必要があるのは、ColorMunki Display、i1 Display Pro、Huey、ColorHug、specbos、spectraval、K-10 以外の測色器をお使いの場合のみです。
+
+  続行しますか？
+"argyll.instrument.drivers.install.failure": |-
+  ArgyllCMS 測色器ドライバーのインストールに失敗しました。
+"argyll.instrument.drivers.install.restart": |-
+  ArgyllCMS 測色器ドライバーをインストールするには、ドライバー署名の強制を無効にする必要があります。そのためにはシステムを再起動する必要があります。表示される画面で「トラブルシューティング」、「詳細オプション」、「スタートアップ設定」、最後に「再起動」の順に選択してください。起動時に「ドライバー署名の強制を無効にする」を選択します。再起動後、メニューから再度「ArgyllCMS 測色器ドライバーをインストール...」を選択してドライバーをインストールしてください。「トラブルシューティング」オプションが表示されない場合は、DisplayCAL ドキュメントの「Instrument driver installation under Windows」セクションでドライバー署名の強制を無効にする別の方法を参照してください。
+"argyll.instrument.drivers.uninstall": |-
+  ArgyllCMS 測色器ドライバーをアンインストール...
+"argyll.instrument.drivers.uninstall.confirm": |-
+  注意: アンインストールは現在使用中の測色器ドライバーには影響せず、Windows のドライバーストアからドライバーを削除するだけです。測色器に付属のベンダー提供ドライバーに戻したい場合は、Windows のデバイスマネージャーを使用して手動でベンダードライバーに切り替える必要があります。それには、測色器を右クリックして「ドライバー ソフトウェアの更新...」を選択し、「コンピューターを参照してドライバー ソフトウェアを検索します」、「コンピューター上のデバイス ドライバーの一覧から選択します」の順に選択し、最後に一覧から測色器のベンダードライバーを選択してください。
+
+  続行しますか？
+"argyll.instrument.drivers.uninstall.failure": |-
+  ArgyllCMS 測色器ドライバーのアンインストールに失敗しました。
+"argyll.instrument.drivers.uninstall.success": |-
+  ArgyllCMS 測色器ドライバーのアンインストールが完了しました。
+"argyll.malformed_ccxx": |-
+  不正な形式の色彩計補正ファイルが存在する限り、ArgyllCMS は動作できません。これらは自動的にごみ箱へ移動されます。
+"argyll.util.not_found": |-
+  ArgyllCMS「%s」実行ファイルが見つかりません！
+"as_measured": |-
+  測定値のまま
+"audio.lib": |-
+  オーディオモジュール: %s
+"auth": |-
+  認証
+"auth.failed": |-
+  認証に失敗しました。
+"auto": |-
+  自動
+"auto_optimized": |-
+  自動最適化
+"autostart_remove_old": |-
+  古い自動起動エントリを削除中
+"backing_xyz": |-
+  バッキング XYZ
+"backlight": |-
+  バックライト
+"bitdepth": |-
+  ビット深度
+"black": |-
+  黒
+"black_lab": |-
+  黒 L*a*b*
+"black_point": |-
+  黒点
+"black_point_compensation": |-
+  黒点補正
+"black_point_compensation.3dlut.warning": |-
+  3D LUT を作成する場合、トーンカーブ調整の動作に影響するため、プロファイリング設定の黒点補正はオフにする必要があります。黒点補正をオフにしますか？
+"black_point_compensation.info": |-
+  黒点補正は黒つぶれを効果的に防ぎますが、色変換の精度が低下します。
+"black_white": |-
+  白黒
+"black_xyz": |-
+  黒 XYZ
+"blacklevel": |-
+  黒レベル
+"blue": |-
+  青
+"blue_gamma": |-
+  青ガンマ
+"blue_lab": |-
+  青 L*a*b*
+"blue_matrix_column": |-
+  青マトリックス列
+"blue_maximum": |-
+  青最大値
+"blue_minimum": |-
+  青最小値
+"blue_tone_response_curve": |-
+  青トーン応答曲線
+"blue_xyz": |-
+  青 XYZ
+"bradford": |-
+  Bradford (ICC 推奨)
+"brightness": |-
+  ブライトネス
+"browse": |-
+  参照...
+"bs": |-
+  Bianco & Schettini
+"bs_pc": |-
+  Bianco & Schettini (正値制約付き)
+"bug_report": |-
+  バグを報告...
+"button.calibrate": |-
+  キャリブレーションのみ
+"button.calibrate_and_profile": |-
+  キャリブレーションとプロファイリング
+"button.profile": |-
+  プロファイリングのみ
+"cal_extraction_failed": |-
+  プロファイルからキャリブレーションデータを抽出できませんでした。
+"calculated_checksum": |-
+  計算されたチェックサム
+"calibrate_instrument": |-
+  測色器の自己キャリブレーション
+"calibration": |-
+  キャリブレーション
+"calibration.ambient_viewcond_adjust": |-
+  環境光レベル調整
+"calibration.ambient_viewcond_adjust.info": |-
+  キャリブレーションカーブを計算する際に観視条件の調整を行うには、チェックボックスをオンにして環境光レベルを入力してください。測色器が対応している場合は、環境光を測定することもできます。
+"calibration.black_luminance": |-
+  黒レベル
+"calibration.black_output_offset": |-
+  黒出力オフセット
+"calibration.black_point_correction": |-
+  黒点の補正
+"calibration.black_point_correction_choice": |-
+  黒レベルとコントラスト比を最適化するために黒点の補正をオフにするか（ほとんどの LCD モニターで推奨）、黒を白色点と同じ色相にするためにオンにするか（ほとんどの CRT モニターで推奨）を選択できます。黒点の補正の設定を選択してください。
+"calibration.black_point_rate": |-
+  レート
+"calibration.check_all": |-
+  設定を確認
+"calibration.complete": |-
+  キャリブレーションが完了しました！
+"calibration.create_fast_matrix_shaper": |-
+  マトリックスプロファイルを作成
+"calibration.create_fast_matrix_shaper_choice": |-
+  キャリブレーション測定から高速マトリックス・シェイパープロファイルを作成しますか、それともキャリブレーションのみを行いますか？
+"calibration.do_not_use_video_lut": |-
+  キャリブレーションの適用にビデオカードガンマテーブルを使用しない
+"calibration.do_not_use_video_lut.warning": |-
+  本当に推奨設定を変更しますか？
+"calibration.embed": |-
+  キャリブレーションカーブをプロファイルに埋め込む
+"calibration.file": |-
+  設定
+"calibration.file.invalid": |-
+  選択された設定ファイルは無効です。
+"calibration.file.none": |-
+  <なし>
+"calibration.incomplete": |-
+  キャリブレーションは完了していません。
+"calibration.interactive_display_adjustment": |-
+  対話型ディスプレイ調整
+"calibration.interactive_display_adjustment.black_level.crt": |-
+  「測定開始」を選択し、ディスプレイのブライトネスや RGB オフセットを調整して目標レベルに合わせてください。
+"calibration.interactive_display_adjustment.black_point.crt": |-
+  「測定開始」を選択し、ディスプレイの RGB オフセットを調整して目標の黒点に合わせてください。
+"calibration.interactive_display_adjustment.check_all": |-
+  「測定開始」を選択して全体的な設定を確認してください。
+"calibration.interactive_display_adjustment.generic_hint.plural": |-
+  すべてのバーを中央の印の位置に合わせられると、良好な一致が得られます。
+"calibration.interactive_display_adjustment.generic_hint.singular": |-
+  バーを中央の印の位置に合わせられると、良好な一致が得られます。
+"calibration.interactive_display_adjustment.start": |-
+  測定開始
+"calibration.interactive_display_adjustment.stop": |-
+  測定停止
+"calibration.interactive_display_adjustment.white_level.crt": |-
+  「測定開始」を選択し、ディスプレイのコントラストや RGB ゲインを調整して目標レベルに合わせてください。
+"calibration.interactive_display_adjustment.white_level.lcd": |-
+  「測定開始」を選択し、ディスプレイのバックライト/ブライトネスを調整して目標レベルに合わせてください。
+"calibration.interactive_display_adjustment.white_point": |-
+  「測定開始」を選択し、ディスプレイの色温度や RGB ゲインを調整して目標の白色点に合わせてください。
+"calibration.load": |-
+  設定を読み込む...
+"calibration.load.handled_by_os": |-
+  キャリブレーションの読み込みはオペレーティングシステムによって管理されています。
+"calibration.load_error": |-
+  キャリブレーションカーブを読み込めませんでした。
+"calibration.load_from_cal": |-
+  キャリブレーションファイルからキャリブレーションカーブを読み込む...
+"calibration.load_from_cal_or_profile": |-
+  キャリブレーションファイルまたはプロファイルからキャリブレーションカーブを読み込む...
+"calibration.load_from_display_profile": |-
+  現在のディスプレイデバイスプロファイルからキャリブレーションカーブを読み込む
+"calibration.load_from_display_profiles": |-
+  現在のディスプレイデバイスプロファイルからキャリブレーションを読み込む
+"calibration.load_from_profile": |-
+  プロファイルからキャリブレーションカーブを読み込む...
+"calibration.load_success": |-
+  キャリブレーションカーブの読み込みに成功しました。
+"calibration.loading": |-
+  ファイルからキャリブレーションカーブを読み込み中...
+"calibration.loading_from_display_profile": |-
+  現在のディスプレイデバイスプロファイルのキャリブレーションカーブを読み込み中...
+"calibration.luminance": |-
+  白レベル
+"calibration.lut_viewer.title": |-
+  カーブ
+"calibration.preserve": |-
+  キャリブレーション状態を保持
+"calibration.preview": |-
+  キャリブレーションをプレビュー
+"calibration.quality": |-
+  キャリブレーション品質
+"calibration.quality.high": |-
+  高
+"calibration.quality.low": |-
+  低
+"calibration.quality.medium": |-
+  中
+"calibration.quality.ultra": |-
+  最高
+"calibration.quality.verylow": |-
+  最低
+"calibration.reset": |-
+  ビデオカードのガンマテーブルをリセット
+"calibration.reset_error": |-
+  ビデオカードのガンマテーブルをリセットできませんでした。
+"calibration.reset_success": |-
+  ビデオカードのガンマテーブルをリセットしました。
+"calibration.resetting": |-
+  ビデオカードのガンマテーブルをリニアにリセット中...
+"calibration.settings": |-
+  キャリブレーション設定
+"calibration.show_actual_lut": |-
+  ビデオカードからキャリブレーションカーブを表示
+"calibration.show_lut": |-
+  カーブを表示
+"calibration.skip": |-
+  プロファイリングへ進む
+"calibration.speed": |-
+  キャリブレーション速度
+"calibration.speed.high": |-
+  速い
+"calibration.speed.low": |-
+  遅い
+"calibration.speed.medium": |-
+  普通
+"calibration.speed.veryhigh": |-
+  非常に速い
+"calibration.speed.verylow": |-
+  非常に遅い
+"calibration.start": |-
+  キャリブレーションへ進む
+"calibration.update": |-
+  キャリブレーションを更新
+"calibration.update_profile_choice": |-
+  既存のプロファイル内のキャリブレーションカーブも更新しますか、それともキャリブレーションのみを行いますか？
+"calibration.use_linear_instead": |-
+  代わりにリニアキャリブレーションを使用
+"calibration.verify": |-
+  キャリブレーションを検証
+"calibration_profiling.complete": |-
+  キャリブレーションとプロファイリングが完了しました！
+"calibrationloader.description": |-
+  設定されているすべてのディスプレイデバイスに対して ICC プロファイルを設定し、キャリブレーションカーブを読み込みます
+"can_be_used_independently": |-
+  単独で使用可能
+"cancel": |-
+  キャンセル
+"cat02": |-
+  CAT02 (CIECAM02 より)
+"cat02bs": |-
+  CAT02 (CIECAM02 より、Brill & Süsstrunk 修正版)
+"cat97s": |-
+  CAT97s (CIECAM97s より)
+"cathode_ray_tube_display": |-
+  CRT ディスプレイ
+"ccmx.use_four_color_matrix_method": |-
+  xy 色度差を最小化
+"ccss.CCFLFamily_07Feb11": |-
+  LCD CCFL ファミリー (AC, EIZO, HP)
+"ccss.FSI_XM55U_23Jan19": |-
+  WOLED ファミリー、SDR Rec. 709 色域モード (FSI XM55U/XM65U, LG OLED)
+"ccss.GBrLED_25Jul12": |-
+  LCD GB-r-LED IPS (Dell U2413)
+"ccss.HP_DC3": |-
+  LCD PFS 蛍光体 WLED IPS、94% Adobe RGB/90% P3 (HP DreamColor)
+"ccss.HP_DreamColor_Z24x_NewPanel": |-
+  LCD PFS 蛍光体 WLED IPS、98% Adobe RGB/96% P3 (HP DreamColor Z24x G2)
+"ccss.HP_ZBOOK": |-
+  LCD PFS 蛍光体 WLED IPS、100% Adobe RGB (HP ZBook)
+"ccss.LG OLED 6-Series (i1 Pro 2, ColorMunki Photo)": |-
+  WOLED (LG OLED 6-Series)
+"ccss.MacBookProRetina2016": |-
+  LCD PFS 蛍光体 WLED IPS、99% P3 (MacBook Pro Retina 2016)
+"ccss.NEC_64_690E_PA242W_2013-02-28": |-
+  LCD GB-r-LED IPS (NEC PA242W)
+"ccss.OLEDFamily_20Jul12": |-
+  RGB OLED (Sony PVM-2541)
+"ccss.OLEDFamily_28Aug18": |-
+  RGB OLED ファミリー (Sony PVM-2541, Samsung Galaxy S7, Lenovo LEN4140)
+"ccss.PFS_Phosphor_Adobe_RGB_31Jan17": |-
+  LCD PFS 蛍光体 WLED、98% Adobe RGB
+"ccss.PFS_Phosphor_Family_31Jan17": |-
+  LCD PFS 蛍光体 WLED ファミリー
+"ccss.Panasonic VVX17P051J00": |-
+  LCD PFS 蛍光体 WLED IPS、94% P3 (Lenovo P70 搭載 Panasonic VVX17P051J00)
+"ccss.PlasmaFamily_20Jul12": |-
+  プラズマ
+"ccss.ProjectorFamily_07Feb11": |-
+  プロジェクターファミリー (Marantz, HP, Panasonic)
+"ccss.RGBLEDFamily_07Feb11": |-
+  LCD RGB LED ファミリー (HP, SOYO)
+"ccss.RG_Phosphor_Family_13Dec11": |-
+  LCD RG 蛍光体 LED ファミリー (Lenovo W520/W530 搭載 AUO B156HW01 V.4)
+"ccss.RG_Phosphor_Family_25Jul12": |-
+  LCD GB-r-LED/RG 蛍光体 LED ファミリー (AUO B156HW01 V.4, Dell U2413)
+"ccss.Samsung Q9 75_ (i1 Pro)": |-
+  LCD 量子ドット LED (Samsung QLED Q9)
+"ccss.WGCCFLFamily_07Feb11": |-
+  LCD 広色域 CCFL ファミリー (NEC PA241W/PA271W)
+"ccss.WLEDFamily_07Feb11": |-
+  LCD 白色 LED ファミリー (AC, LG, Samsung)
+"ccss.WRGB_OLED_LG": |-
+  WOLED、SDR Rec. 709 色域モード (LG OLED B7)
+"ccxx.ti1": |-
+  色彩計補正用テストチャート
+"centered": |-
+  中央
+"channel_1_c_xy": |-
+  チャンネル 1 (C) xy
+"channel_1_gamma_at_50_input": |-
+  50% 入力時のチャンネル 1 ガンマ
+"channel_1_is_linear": |-
+  チャンネル 1 はリニア
+"channel_1_maximum": |-
+  チャンネル 1 最大値
+"channel_1_minimum": |-
+  チャンネル 1 最小値
+"channel_1_r_xy": |-
+  チャンネル 1 (R) xy
+"channel_1_unique_values": |-
+  チャンネル 1 の一意の値
+"channel_2_g_xy": |-
+  チャンネル 2 (G) xy
+"channel_2_gamma_at_50_input": |-
+  50% 入力時のチャンネル 2 ガンマ
+"channel_2_is_linear": |-
+  チャンネル 2 はリニア
+"channel_2_m_xy": |-
+  チャンネル 2 (M) xy
+"channel_2_maximum": |-
+  チャンネル 2 最大値
+"channel_2_minimum": |-
+  チャンネル 2 最小値
+"channel_2_unique_values": |-
+  チャンネル 2 の一意の値
+"channel_3_b_xy": |-
+  チャンネル 3 (B) xy
+"channel_3_gamma_at_50_input": |-
+  50% 入力時のチャンネル 3 ガンマ
+"channel_3_is_linear": |-
+  チャンネル 3 はリニア
+"channel_3_maximum": |-
+  チャンネル 3 最大値
+"channel_3_minimum": |-
+  チャンネル 3 最小値
+"channel_3_unique_values": |-
+  チャンネル 3 の一意の値
+"channel_3_y_xy": |-
+  チャンネル 3 (Y) xy
+"channel_4_k_xy": |-
+  チャンネル 4 (K) xy
+"channels": |-
+  チャンネル
+"characterization_device_values": |-
+  特性評価デバイス値
+"characterization_measurement_values": |-
+  特性評価測定値
+"characterization_target": |-
+  特性評価ターゲット
+"checking_lut_access": |-
+  ディスプレイ %s のビデオカードガンマテーブルへのアクセスを確認中...
+"checksum": |-
+  チェックサム
+"checksum_ok": |-
+  チェックサム OK
+"chromatic_adaptation": |-
+  色順応...
+"chromatic_adaptation_matrix": |-
+  色順応マトリックス
+"chromatic_adaptation_transform": |-
+  色順応変換
+"chromaticity_illuminant_relative": |-
+  色度 (光源相対)
+"chromecast_limitations_warning": |-
+  Chromecast は RGB から YCbCr への変換およびアップスケーリングを行うため、直接接続されたディスプレイや madTPG ほど精度が高くない点にご注意ください。
+"cie2012_2": |-
+  CIE 2012 2°
+"cie2015_2": |-
+  CIE 2015 2°
+"clear": |-
+  消去
+"close": |-
+  閉じる
+"cmccat97": |-
+  CMCCAT97
+"cmccat2000": |-
+  CMCCAT2000
+"color": |-
+  色
+"color_look_up_table": |-
+  カラールックアップテーブル
+"color_model": |-
+  カラーモデル
+"color_space_conversion_profile": |-
+  色空間変換プロファイル
+"colorant_order": |-
+  色材順序
+"colorants_pcs_relative": |-
+  色材 (PCS 相対)
+"colorimeter_correction.create": |-
+  色彩計補正を作成...
+"colorimeter_correction.create.details": |-
+  以下の項目を確認し、必要に応じて変更してください。説明欄には重要な詳細（特定のディスプレイ設定、デフォルト以外の CIE 視野角など）も記載してください。
+"colorimeter_correction.create.failure": |-
+  補正の作成に失敗しました。
+"colorimeter_correction.create.info": |-
+  色彩計補正を作成するには、まず分光測色計で必要なテストカラーを測定する必要があります。分光補正ではなく補正マトリックスを作成する場合は、色彩計でも測定する必要があります。
+
+  また、「参照...」を選択して既存の測定データを使用することもできます。
+"colorimeter_correction.create.success": |-
+  補正を作成しました。
+"colorimeter_correction.create.warning": |-
+  色彩計補正を作成する際は、ディスプレイデバイスをネイティブ色域で測定し、（エミュレーションモードなどによって）人為的に色域を制限しないようにしてください。
+"colorimeter_correction.file.none": |-
+  なし
+"colorimeter_correction.import": |-
+  他のディスプレイプロファイリングソフトウェアから色彩計補正をインポート...
+"colorimeter_correction.import.choose": |-
+  インポートする色彩計補正ファイルを選択してください。
+"colorimeter_correction.import.failure": |-
+  色彩計補正をインポートできませんでした。
+"colorimeter_correction.import.partial_warning": |-
+  %s からすべての色彩計補正をインポートできませんでした。%i / %i 件のエントリをスキップする必要がありました。
+"colorimeter_correction.import.success": |-
+  次のソフトウェアから色彩計補正および/または測定モードをインポートしました:
+
+  %s
+"colorimeter_correction.info": |-
+  色彩計補正情報
+"colorimeter_correction.instrument_mismatch": |-
+  選択した色彩計補正は、選択した測色器に適していません。
+"colorimeter_correction.upload": |-
+  色彩計補正をアップロード...
+"colorimeter_correction.upload.confirm": |-
+  色彩計補正をオンラインデータベースにアップロードしますか（推奨）？アップロードされたファイルはすべてパブリックドメインに置かれたものとみなされ、自由に使用できるようになります。
+"colorimeter_correction.upload.deny": |-
+  この色彩計補正はアップロードできません。
+"colorimeter_correction.upload.exists": |-
+  この色彩計補正はすでにデータベースに存在します。
+"colorimeter_correction.upload.failure": |-
+  オンラインデータベースに補正を登録できませんでした。
+"colorimeter_correction.upload.success": |-
+  補正をオンラインデータベースにアップロードしました。
+"colorimeter_correction.web_check": |-
+  オンラインで色彩計補正を確認...
+"colorimeter_correction.web_check.choose": |-
+  選択したディスプレイおよび測色器に対して、次の色彩計補正が見つかりました:
+"colorimeter_correction.web_check.failure": |-
+  選択したディスプレイおよび測色器に対する色彩計補正は見つかりませんでした。
+"colorimeter_correction.web_check.info": |-
+  すべての色彩計補正はさまざまなユーザーによって提供されたものであり、ご自身の特定の環境で有用かどうかは各自で評価してください。お使いのディスプレイに対する色彩計の絶対精度が向上する場合もあれば、しない場合もあります。
+"colorimeter_correction_matrix_file": |-
+  補正
+"colorimeter_correction_matrix_file.choose": |-
+  色彩計補正を選択...
+"colorimetric_intent_image_state": |-
+  測色画像状態
+"colors_pcs_relative": |-
+  色 (PCS 相対)
+"colorspace": |-
+  色空間
+"colorspace.show_outline": |-
+  輪郭を表示
+"commandline": |-
+  コマンドライン:
+"commands": |-
+  コマンド
+"comparison_profile": |-
+  比較プロファイル
+"comport_detected": |-
+  測色器/ポート構成の変更が検出されました。
+"compression.gzip": |-
+  GZIP 圧縮
+"computer.name": |-
+  コンピューター名
+"connected.to.at": |-
+  %s (%s:%s) に接続しました
+"connecting.to": |-
+  %s:%s に接続中...
+"connection.broken": |-
+  接続が切断されました
+"connection.established": |-
+  接続が確立されました
+"connection.fail": |-
+  接続エラー (%s)
+"connection.fail.http": |-
+  HTTP エラー %s
+"connection.waiting": |-
+  接続待機中:
+"continue": |-
+  続行
+"contrast": |-
+  コントラスト
+"contribute": |-
+  貢献する
+"converting": |-
+  変換中
+"copyright": |-
+  著作権
+"corrected": |-
+  補正済み
+"create_profile": |-
+  測定データからプロファイルを作成...
+"create_profile_from_edid": |-
+  EDID データからプロファイルを作成...
+"created": |-
+  作成日時
+"creator": |-
+  作成者
+"current": |-
+  現在
+"custom": |-
+  カスタム
+"cyan": |-
+  シアン
+"d3-e4-s2-g28-m0-b0-f0.ti1": |-
+  マトリックスプロファイル用小規模テストチャート
+"d3-e4-s3-g52-m3-b0-f0.ti1": |-
+  デフォルトのテストチャート
+"d3-e4-s4-g52-m4-b0-f0.ti1": |-
+  LUT プロファイル用小規模テストチャート
+"d3-e4-s5-g52-m5-b0-f0.ti1": |-
+  LUT プロファイル用拡張テストチャート
+"d3-e4-s9-g52-m9-b0-f0.ti1": |-
+  LUT プロファイル用大規模テストチャート
+"d3-e4-s17-g52-m17-b0-f0.ti1": |-
+  LUT プロファイル用超大規模テストチャート
+"deactivated": |-
+  無効化済み
+"default": |-
+  デフォルト
+"default.icc": |-
+  デフォルト (ガンマ 2.2)
+"default_crt": |-
+  デフォルト CRT
+"default_rendering_intent": |-
+  デフォルトのレンダリングインテント
+"delete": |-
+  削除
+"delta_e_2000_to_blackbody_locus": |-
+  黒体軌跡との ΔE 2000
+"delta_e_2000_to_daylight_locus": |-
+  昼光軌跡との ΔE 2000
+"delta_e_to_locus": |-
+  %s 軌跡との ΔE*00
+"description": |-
+  説明
+"description_ascii": |-
+  説明 (ASCII)
+"description_macintosh": |-
+  説明 (Macintosh)
+"description_unicode": |-
+  説明 (Unicode)
+"deselect_all": |-
+  すべて選択解除
+"detect_displays_and_ports": |-
+  ディスプレイデバイスと測色器を検出
+"device": |-
+  デバイス
+"device.name.placeholder": |-
+  <デバイス名>
+"device_color_components": |-
+  デバイス色成分
+"device_manager.launch": |-
+  デバイスマネージャーを起動
+"device_manufacturer_name": |-
+  デバイスの製造元名
+"device_manufacturer_name_ascii": |-
+  デバイスの製造元名 (ASCII)
+"device_manufacturer_name_macintosh": |-
+  デバイスの製造元名 (Macintosh)
+"device_manufacturer_name_unicode": |-
+  デバイスの製造元名 (Unicode)
+"device_model_name": |-
+  デバイスのモデル名
+"device_model_name_ascii": |-
+  デバイスのモデル名 (ASCII)
+"device_model_name_macintosh": |-
+  デバイスのモデル名 (Macintosh)
+"device_model_name_unicode": |-
+  デバイスのモデル名 (Unicode)
+"device_to_pcs_intent_0": |-
+  デバイスから PCS: インテント 0
+"device_to_pcs_intent_1": |-
+  デバイスから PCS: インテント 1
+"device_to_pcs_intent_2": |-
+  デバイスから PCS: インテント 2
+"devicelink_profile": |-
+  デバイスリンクプロファイル
+"dialog.argyll.notfound.choice": |-
+  DisplayCAL の実行に必要なカラーエンジンである ArgyllCMS が、このコンピューターにインストールされていないようです。自動的にダウンロードしますか、それとも手動で参照しますか？
+"dialog.cal_info": |-
+  キャリブレーションファイル「%s」が使用されます。続行しますか？
+"dialog.confirm_cancel": |-
+  本当にキャンセルしますか？
+"dialog.confirm_delete": |-
+  選択したファイルを本当に削除しますか？
+"dialog.confirm_overwrite": |-
+  ファイル「%s」はすでに存在します。上書きしますか？
+"dialog.confirm_uninstall": |-
+  選択したファイルを本当にアンインストールしますか？
+"dialog.current_cal_warning": |-
+  現在のキャリブレーションカーブが使用されます。続行しますか？
+"dialog.do_not_show_again": |-
+  今後このメッセージを表示しない
+"dialog.enter_password": |-
+  パスワードを入力してください。
+"dialog.install_profile": |-
+  プロファイル「%s」をインストールし、ディスプレイ「%s」のデフォルトに設定しますか？
+"dialog.linear_cal_info": |-
+  リニアキャリブレーションカーブが使用されます。続行しますか？
+"dialog.load_cal": |-
+  設定を読み込み
+"dialog.select_argyll_version": |-
+  ArgyllCMS のバージョン %s が見つかりました。現在選択されているバージョンは %s です。新しいバージョンを使用しますか？
+"dialog.set_argyll_bin": |-
+  ArgyllCMS の実行ファイルがあるディレクトリを指定してください。
+"dialog.set_profile_save_path": |-
+  プロファイルディレクトリ「%s」をここに作成:
+"dialog.set_testchart": |-
+  テストチャートファイルを選択
+"dialog.ti3_no_cal_info": |-
+  測定データにキャリブレーションカーブが含まれていません。本当に続行しますか？
+"digital_camera": |-
+  デジタルカメラ
+"digital_cinema_projector": |-
+  デジタルシネマプロジェクター
+"digital_motion_picture_camera": |-
+  デジタル映画カメラ
+"direction.backward": |-
+  PCS → B2A → デバイス
+"direction.backward.inverted": |-
+  PCS ← B2A ← デバイス
+"direction.forward": |-
+  デバイス → A2B → PCS
+"direction.forward.inverted": |-
+  デバイス ← A2B ← PCS
+"directory": |-
+  ディレクトリ
+"disconnected.from": |-
+  %s:%s から切断されました
+"display": |-
+  ディスプレイ
+"display-instrument": |-
+  ディスプレイ＆測色器
+"display.connection.type": |-
+  接続
+"display.levels_issue_detected": |-
+  RGB レベル 0 と 16 の間の測定輝度差が 0.02 cd/m² 未満であり、クリッピングが発生しています。ディスプレイデバイスの入力レベルまたは黒レベル設定、あるいはグラフィックスドライバーの出力レベル構成が誤っている可能性があります。
+
+  ディスプレイデバイスに入力レベルの設定がある場合は、フルレンジ RGB (0-255) に設定してください。ディスプレイデバイスにそのような設定がない場合は、代わりにグラフィックスドライバーの出力をリミテッドレンジ (16-235) に設定してください。いずれかの変更を行った後、「再試行」を選択してください。
+
+  ディスプレイにもグラフィックスドライバーにもレンジ設定がない場合は、「続行」をクリックしてビデオカードのガンマテーブルを使用して出力レベルを修正することもできますが、これは最も推奨されない解決策であることにご注意ください。
+"display.manufacturer": |-
+  ディスプレイデバイスの製造元
+"display.output": |-
+  出力 #
+"display.primary": |-
+  (プライマリ)
+"display.properties": |-
+  ディスプレイデバイスのプロパティ
+"display.reset.info": |-
+  ディスプレイデバイスを工場出荷時の設定にリセットしてから、明るさを見やすいレベルに調整してください。
+"display.settings": |-
+  ディスプレイデバイスの設定
+"display.tech": |-
+  ディスプレイ技術
+"display.tech.CRT": |-
+  CRT
+"display.tech.DLP Projector": |-
+  DLP プロジェクター
+"display.tech.DLP Projector RGB Filter Wheel": |-
+  DLP プロジェクター RGB フィルターホイール
+"display.tech.DLP Projector RGBCMY Filter Wheel": |-
+  DLP プロジェクター RGBCMY フィルターホイール
+"display.tech.DLP Projector RGBW Filter Wheel": |-
+  DLP プロジェクター RGBW フィルターホイール
+"display.tech.DPL Projector RGBW Filter Wheel": |-
+  DLP プロジェクター RGBW フィルターホイール
+"display.tech.LCD": |-
+  LCD
+"display.tech.LCD CCFL": |-
+  LCD CCFL
+"display.tech.LCD CCFL IPS": |-
+  LCD CCFL IPS
+"display.tech.LCD CCFL TFT": |-
+  LCD CCFL TFT
+"display.tech.LCD CCFL PVA": |-
+  LCD CCFL PVA
+"display.tech.LCD CCFL VPA": |-
+  LCD CCFL PVA
+"display.tech.LCD CCFL Wide Gamut": |-
+  LCD CCFL 広色域
+"display.tech.LCD CCFL Wide Gamut IPS": |-
+  LCD CCFL 広色域 IPS
+"display.tech.LCD CCFL Wide Gamut TFT": |-
+  LCD CCFL 広色域 TFT
+"display.tech.LCD CCFL Wide Gamut PVA": |-
+  LCD CCFL 広色域 PVA
+"display.tech.LCD CCFL Wide Gamut VPA": |-
+  LCD CCFL 広色域 PVA
+"display.tech.LCD GB-R Phosphor": |-
+  LCD GB-r-LED
+"display.tech.LCD GB-R Phosphor IPS": |-
+  LCD GB-r-LED IPS
+"display.tech.LCD GB-R Phosphor TFT": |-
+  LCD GB-r-LED TFT
+"display.tech.LCD GB-R Phosphor PVA": |-
+  LCD GB-r-LED PVA
+"display.tech.LCD GB-R Phosphor VPA": |-
+  LCD GB-r-LED PVA
+"display.tech.LCD PFS Phosphor": |-
+  LCD PFS 蛍光体 WLED
+"display.tech.LCD PFS Phosphor IPS": |-
+  LCD PFS 蛍光体 WLED IPS
+"display.tech.LCD PFS Phosphor TFT": |-
+  LCD PFS 蛍光体 WLED TFT
+"display.tech.LCD PFS Phosphor PVA": |-
+  LCD PFS 蛍光体 WLED PVA
+"display.tech.LCD PFS Phosphor VPA": |-
+  LCD PFS 蛍光体 WLED PVA
+"display.tech.LCD RG Phosphor": |-
+  LCD RG 蛍光体 LED
+"display.tech.LCD RG Phosphor IPS": |-
+  LCD RG 蛍光体 LED IPS
+"display.tech.LCD RG Phosphor TFT": |-
+  LCD RG 蛍光体 LED TFT
+"display.tech.LCD RG Phosphor PVA": |-
+  LCD RG 蛍光体 LED PVA
+"display.tech.LCD RG Phosphor VPA": |-
+  LCD RG 蛍光体 LED PVA
+"display.tech.LCD RGB LED": |-
+  LCD RGB LED
+"display.tech.LCD RGB LED IPS": |-
+  LCD RGB LED IPS
+"display.tech.LCD RGB LED TFT": |-
+  LCD RGB LED TFT
+"display.tech.LCD RGB LED PVA": |-
+  LCD RGB LED PVA
+"display.tech.LCD RGB LED VPA": |-
+  LCD RGB LED PVA
+"display.tech.LCD White LED": |-
+  LCD 白色 LED
+"display.tech.LCD White LED IPS": |-
+  LCD 白色 LED IPS
+"display.tech.LCD White LED TFT": |-
+  LCD 白色 LED TFT
+"display.tech.LCD White LED PVA": |-
+  LCD 白色 LED PVA
+"display.tech.LCD White LED VPA": |-
+  LCD 白色 LED PVA
+"display.tech.LED AMOLED": |-
+  AMOLED
+"display.tech.LED OLED": |-
+  OLED
+"display.tech.LED WOLED": |-
+  WOLED
+"display.tech.Plasma": |-
+  プラズマ
+"display.tech.Unknown": |-
+  不明
+"display_detected": |-
+  ディスプレイデバイスの構成の変更が検出されました。
+"display_device_profile": |-
+  ディスプレイデバイスプロファイル
+"display_lut.link": |-
+  ディスプレイとビデオカードのガンマテーブルアクセスのリンク/リンク解除
+"display_peak_luminance": |-
+  目標ピーク輝度
+"display_profile.not_detected": |-
+  ディスプレイ「%s」の現在のプロファイルが検出されませんでした
+"display_short": |-
+  ディスプレイデバイス (略称)
+"displayport": |-
+  DisplayPort
+"displays.identify": |-
+  ディスプレイデバイスを識別
+"dlp_screen": |-
+  DLP スクリーン
+"donation_header": |-
+  ご支援に感謝いたします！
+"donation_message": |-
+  DisplayCAL および ArgyllCMS の開発、技術サポート、および継続的な提供をご支援いただける場合は、寄付をご検討ください。DisplayCAL は ArgyllCMS なしでは機能しないため、DisplayCAL に寄せられたすべての寄付は両プロジェクトで分配されます。
+
+  個人的な非商用での軽度な利用の場合は、1回限りの寄付が適しているかもしれません。DisplayCAL を業務でご利用の場合は、年次または月次の継続的なご寄付が、両プロジェクトの継続的な提供を支える大きな力となります。
+
+  ご支援いただいたすべての皆様に感謝いたします！
+"download": |-
+  ダウンロード
+"download.fail": |-
+  ダウンロードに失敗しました:
+"download.fail.empty_response": |-
+  ダウンロードに失敗しました: %s が空のドキュメントを返しました。
+"download.fail.wrong_size": |-
+  ダウンロードに失敗しました: ファイルが期待されるサイズ %s バイトと一致しません (受信: %s バイト)。
+"download.retrying": |-
+  ダウンロードを再試行します (%i/%i): %.1f 秒後...
+"archive.extract.fail.delete": |-
+  アーカイブの展開に失敗しました。ファイルを削除します: %s
+"download_install": |-
+  ダウンロードしてインストール
+"downloading": |-
+  ダウンロード中
+"drift_compensation.blacklevel": |-
+  黒レベルドリフト補正
+"drift_compensation.blacklevel.info": |-
+  黒レベルドリフト補正は、測色器のウォームアップ中の黒キャリブレーションのドリフトによる測定誤差を抑えるための機能です。このために黒のテストパッチを定期的に測定するため、測定全体の所要時間が増加します。多くの色彩計には温度補正機能が内蔵されているため黒レベルドリフト補正は不要ですが、ほとんどの分光測色計には温度補正機能が備わっていません。
+"drift_compensation.whitelevel": |-
+  白レベルドリフト補正
+"drift_compensation.whitelevel.info": |-
+  白レベルドリフト補正は、ディスプレイデバイスのウォームアップ中の輝度変化による測定誤差を抑えるための機能です。このために白のテストパッチを定期的に測定するため、測定全体の所要時間が増加します。
+"dry_run": |-
+  ドライラン
+"dry_run.end": |-
+  ドライランが終了しました。
+"dry_run.info": |-
+  ドライランです。コマンドラインを確認するにはログを参照してください。
+"duration": |-
+  所要時間
+"dvi": |-
+  DVI
+"dye_sublimation_printer": |-
+  昇華型プリンター
+"edid.crc32": |-
+  EDID CRC32 チェックサム
+"edid.serial": |-
+  EDID シリアル
+"elapsed_time": |-
+  経過時間
+"electrophotographic_printer": |-
+  電子写真方式プリンター
+"electrostatic_printer": |-
+  静電式プリンター
+"enable_argyll_debug": |-
+  ArgyllCMS のデバッグ出力を有効にする
+"enable_spyder2": |-
+  Spyder 2 色彩計を有効にする...
+"enable_spyder2_failure": |-
+  Spyder 2 を有効にできませんでした。Spyder 2 ソフトウェアがまだインストールされていない場合は手動でインストールしてから、このコマンドを再度実行してください。
+"enable_spyder2_success": |-
+  Spyder 2 を有効にしました。
+"entries": |-
+  項目
+"enumerate_ports.auto": |-
+  測色器を自動検出
+"enumerating_displays_and_comports": |-
+  ディスプレイデバイスと通信ポートを列挙しています...
+"environment": |-
+  環境
+"error": |-
+  エラー
+"error.access_denied.write": |-
+  %s への書き込み権限がありません
+"error.already_exists": |-
+  同じ名前の別のオブジェクトがすでに存在するため、「%s」という名前は使用できません。別の名前または別のディレクトリを選択してください。
+"error.autostart_creation": |-
+  ログイン時にキャリブレーションカーブを読み込むための %s の自動起動エントリの作成に失敗しました。
+"error.autostart_remove_old": |-
+  ログイン時にキャリブレーションカーブを読み込む古い自動起動エントリを削除できませんでした: %s
+"error.autostart_system": |-
+  システム全体の自動起動ディレクトリを特定できなかったため、ログイン時にキャリブレーションカーブを読み込むシステム全体の自動起動エントリを作成できませんでした。
+"error.autostart_user": |-
+  ユーザー固有の自動起動ディレクトリを特定できなかったため、ログイン時にキャリブレーションカーブを読み込むユーザー固有の自動起動エントリを作成できませんでした。
+"error.cal_extraction": |-
+  「%s」からキャリブレーションを抽出できませんでした。
+"error.calibration.file_missing": |-
+  キャリブレーションファイル「%s」が見つかりません。
+"error.calibration.file_not_created": |-
+  キャリブレーションファイルは作成されませんでした。
+"error.copy_failed": |-
+  ファイル「%s」を「%s」にコピーできませんでした。
+"error.deletion": |-
+  ファイルを %s に移動中にエラーが発生しました。一部のファイルが削除されていない可能性があります。
+"error.dir_creation": |-
+  ディレクトリ「%s」を作成できませんでした。アクセス制限がある可能性があります。書き込みアクセスを許可するか、別のディレクトリを選択してください。
+"error.dir_notdir": |-
+  同じ名前の別のオブジェクトがすでに存在するため、ディレクトリ「%s」を作成できませんでした。別のディレクトリを選択してください。
+"error.file.create": |-
+  ファイル「%s」を作成できませんでした。
+"error.file.open": |-
+  ファイル「%s」を開けませんでした。
+"error.file_type_unsupported": |-
+  サポートされていないファイル形式です。
+"error.generic": |-
+  内部エラーが発生しました。
+
+  エラーコード: %s
+  エラーメッセージ: %s
+"error.luminance.invalid": |-
+  測定されたピーク輝度が無効でした。測色器のセンサーが遮られていないことを確認し、保護キャップがある場合は取り外してください。
+"error.luminance.not_monotonically_increasing": |-
+  測定された輝度応答が著しく非単調です (デバイスまたは測色器の故障)。トーン応答カーブを生成できません。
+"error.malformed_cgats": |-
+  %s ファイル「%s」の形式が不正です。
+"error.measurement.file_invalid": |-
+  測定ファイル「%s」は無効です。
+"error.measurement.file_missing": |-
+  測定ファイル「%s」が見つかりません。
+"error.measurement.file_not_created": |-
+  測定ファイルは作成されませんでした。
+"error.measurement.missing_spectral": |-
+  測定ファイルに分光データが含まれていません。
+"error.measurement.one_colorimeter": |-
+  色彩計の測定値がちょうど 1 つ必要です。
+"error.measurement.one_reference": |-
+  リファレンスの測定値がちょうど 1 つ必要です。
+"error.no_files_extracted_from_archive": |-
+  「%s」からファイルが展開されませんでした。
+"error.not_a_session_archive": |-
+  アーカイブ「%s」はセッションアーカイブではないようです。
+"error.profile.file_missing": |-
+  プロファイル「%s」が見つかりません。
+"error.profile.file_not_created": |-
+  プロファイルは作成されませんでした。
+"error.source_dest_same": |-
+  ソースプロファイルと出力先プロファイルが同じです。
+"error.spyderx.black_cal_offsets_too_high": |-
+  測色器の自己キャリブレーションのオフセットが高すぎます。自己キャリブレーション中はセンサーに光が当たらないようにしてください (キャップをしっかりと閉めてください)。
+"error.testchart.creation_failed": |-
+  テストチャートファイル「%s」を作成できませんでした。アクセス制限があるか、ソースファイルが存在しない可能性があります。
+"error.testchart.invalid": |-
+  テストチャートファイル「%s」は無効です。
+"error.testchart.missing": |-
+  テストチャートファイル「%s」が見つかりません。
+"error.testchart.missing_fields": |-
+  テストチャートファイル「%s」に必要なフィールドが含まれていません: %s
+"error.testchart.read": |-
+  テストチャートファイル「%s」を読み取れませんでした。
+"error.tmp_creation": |-
+  一時作業ディレクトリを作成できませんでした。
+"error.trashcan_unavailable": |-
+  %s を使用できません。ファイルは削除されませんでした。
+"errors.none_found": |-
+  エラーは見つかりませんでした。
+"estimated_measurement_time": |-
+  推定測定時間 約 %s 時間 %s 分
+"exceptions": |-
+  例外...
+"executable": |-
+  実行ファイル
+"export": |-
+  エクスポート...
+"extra_args": |-
+  追加のコマンドライン引数を設定...
+"factory_default": |-
+  工場出荷時の設定
+"failure": |-
+  ...失敗しました！
+"ffp_insertion": |-
+  フルフィールドパターン挿入
+"file.hash.malformed": |-
+  チェックサムファイルの形式が不正なため、%s の整合性を検証できません。
+"file.hash.missing": |-
+  チェックサムファイルにエントリがないため、%s の整合性を検証できません。
+"file.hash.verification.fail": |-
+  %s のチェックサム検証に失敗しました:
+
+  期待値 %s
+  実際値 %s
+"file.invalid": |-
+  ファイルが無効です。
+"file.missing": |-
+  ファイル「%s」は存在しません。
+"file.notfile": |-
+  「%s」はファイルではありません。
+"file.select": |-
+  ファイルを選択
+"filename": |-
+  ファイル名
+"filename.upload": |-
+  アップロードファイル名
+"filetype.7z": |-
+  7-Zip ファイル
+"filetype.any": |-
+  すべてのファイル
+"filetype.cal": |-
+  キャリブレーションファイル (*.cal)
+"filetype.cal_icc": |-
+  キャリブレーションおよびプロファイルファイル (*.cal;*.icc;*.icm)
+"filetype.ccmx": |-
+  補正マトリクス/キャリブレーション分光サンプル (*.ccmx;*.ccss)
+"filetype.html": |-
+  HTML ファイル (*.html;*.htm)
+"filetype.icc": |-
+  プロファイルファイル (*.icc;*.icm)
+"filetype.icc_mpp": |-
+  プロファイルファイル (*.icc;*.icm;*.mpp)
+"filetype.icc_ti1_ti3": |-
+  テストチャートファイル (*.icc;*.icm;*.ti1;*.ti3)
+"filetype.icc_ti3": |-
+  測定ファイル (*.icc;*.icm;*.ti3)
+"filetype.log": |-
+  ログファイル (*.log)
+"filetype.png": |-
+  Portable Network Graphics (*.png)
+"filetype.tgz": |-
+  圧縮 TAR アーカイブ
+"filetype.ti1": |-
+  テストチャートファイル (*.ti1)
+"filetype.ti1_ti3_txt": |-
+  テストチャートファイル (*.ti1)、測定ファイル (*.ti3;*.txt)
+"filetype.ti3": |-
+  測定ファイル (*.ti3)
+"filetype.tif": |-
+  Tagged Image File (*.tif)
+"filetype.txt": |-
+  DeviceCorrections.txt
+"filetype.vrml": |-
+  VRML ファイル (*.wrl)
+"filetype.x3d": |-
+  X3D ファイル (*.x3d)
+"filetype.zip": |-
+  ZIP ファイル
+"film_scanner": |-
+  フィルムスキャナー
+"film_writer": |-
+  フィルムライター
+"finish": |-
+  完了
+"fix_output_levels_using_vcgt": |-
+  ビデオカードのガンマテーブルを使用して出力レベルを修正する
+"flare": |-
+  フレア
+"flexography": |-
+  フレキソ印刷
+"focal_plane_colorimetry_estimates": |-
+  焦点面測色推定値
+"forced": |-
+  強制
+"format.select": |-
+  希望する形式を選択してください。
+"fullscreen.message": |-
+  全画面モードが有効になりました。
+  全画面モードを終了するには ESC キーを押してください。
+"fullscreen.osx.warning": |-
+  ウィンドウのタイトルバーのズームボタンを使用して全画面モードに入った場合は、ウィンドウを閉じた後に CMD + TAB を押して通常モードに戻してください。または、タイトルバーをダブルクリックするか、OPTION キーを押しながらズームボタンをクリックして全画面表示にすることもできます。
+"gamap.default_intent": |-
+  既定のレンダリングインテント
+"gamap.intents.a": |-
+  絶対的な色域を維持
+"gamap.intents.aa": |-
+  絶対的なアピアランス
+"gamap.intents.aw": |-
+  白色点スケーリング付きの絶対的な色域を維持
+"gamap.intents.la": |-
+  輝度一致アピアランス
+"gamap.intents.lp": |-
+  輝度保持知覚的アピアランス
+"gamap.intents.ms": |-
+  彩度を維持
+"gamap.intents.p": |-
+  知覚的
+"gamap.intents.pa": |-
+  知覚的アピアランス
+"gamap.intents.r": |-
+  相対的な色域を維持
+"gamap.intents.s": |-
+  彩度
+"gamap.out_viewcond": |-
+  出力側の観察条件
+"gamap.perceptual": |-
+  知覚的インテントの色域マッピング
+"gamap.profile": |-
+  ソースプロファイル
+"gamap.saturation": |-
+  彩度インテントの色域マッピング
+"gamap.src_viewcond": |-
+  ソース側の観察条件
+"gamap.viewconds.cx": |-
+  ライトボックス上のカットシート透過原稿
+"gamap.viewconds.jd": |-
+  暗い環境のプロジェクター
+"gamap.viewconds.jm": |-
+  薄暗い環境のプロジェクター
+"gamap.viewconds.mb": |-
+  明るい作業環境のモニター
+"gamap.viewconds.md": |-
+  暗い作業環境のモニター
+"gamap.viewconds.mt": |-
+  標準的な作業環境のモニター
+"gamap.viewconds.ob": |-
+  元のシーン - 明るい屋外
+"gamap.viewconds.pc": |-
+  厳密な印刷物評価環境 (ISO-3664 P1)
+"gamap.viewconds.pcd": |-
+  Photo CD - 屋外の元のシーン
+"gamap.viewconds.pe": |-
+  印刷物評価環境 (CIE 116-1995)
+"gamap.viewconds.pp": |-
+  実用的な反射印刷物 (ISO-3664 P2)
+"gamap.viewconds.tv": |-
+  テレビ / 映画スタジオ
+"gamapframe.title": |-
+  高度な色域マッピングオプション
+"gamut": |-
+  色域
+"gamut.coverage": |-
+  色域カバー率
+"gamut.view.create": |-
+  色域ビューを生成中...
+"gamut.volume": |-
+  色域体積
+"gamut_mapping.ciecam02": |-
+  CIECAM02 色域マッピング
+"gamut_mapping.mode": |-
+  色域マッピングモード
+"gamut_mapping.mode.b2a": |-
+  PCS からデバイス
+"gamut_mapping.mode.inverse_a2b": |-
+  デバイスから PCS の逆変換
+"gamut_plot.tooltip": |-
+  プロット内をクリックしてドラッグすると表示位置を移動でき、マウスホイールや +/- キーで拡大・縮小できます。ダブルクリックで表示位置をリセットします。
+"generic_name_value_data": |-
+  汎用名前-値データ
+"geometry": |-
+  ジオメトリ
+"glossy": |-
+  光沢
+"go_to": |-
+  %s へ移動
+"go_to_website": |-
+  Web サイトへ移動
+"gravure": |-
+  グラビア印刷
+"gray_tone_response_curve": |-
+  グレートーンカーブ
+"grayscale": |-
+  グレースケール
+"green": |-
+  緑
+"green_gamma": |-
+  緑ガンマ
+"green_lab": |-
+  緑 L*a*b*
+"green_matrix_column": |-
+  緑マトリックス列
+"green_maximum": |-
+  緑最大値
+"green_minimum": |-
+  緑最小値
+"green_tone_response_curve": |-
+  緑トーンカーブ
+"green_xyz": |-
+  緑 XYZ
+"grid_steps": |-
+  グリッドステップ数
+"hdmi": |-
+  HDMI
+"hdr_maxcll": |-
+  最大コンテンツ輝度レベル
+"hdr_mincll": |-
+  最小コンテンツ輝度レベル
+"header": |-
+  ArgyllCMS を使用したディスプレイのキャリブレーションと特性化
+"help_support": |-
+  ヘルプとサポート...
+"host.invalid.lookup_failed": |-
+  無効なホストです (アドレスの検索に失敗しました)
+"hpe_d65": |-
+  Hunt-Pointer-Estevez (HPE)、光源 D65
+"hpe_e": |-
+  Hunt-Pointer-Estevez (HPE)、光源 E
+"hue": |-
+  色相
+"icc_absolute_colorimetric": |-
+  ICC 絶対的な色域を維持
+"icc_version": |-
+  ICC バージョン
+"if_available": |-
+  利用可能な場合
+"illuminant": |-
+  光源
+"illuminant_relative_cct": |-
+  光源相対 CCT
+"illuminant_relative_lab": |-
+  光源相対 L*a*b*
+"illuminant_relative_xyz": |-
+  光源相対 XYZ
+"illuminant_xyz": |-
+  光源 XYZ
+"illumination": |-
+  照明
+"in": |-
+  入力
+"info.3dlut_settings": |-
+  <font weight='bold'>3D LUT</font> (LUT = Look Up Table) または ICC デバイスリンクプロファイルは、3D LUT または ICC デバイスリンクに対応したアプリケーションで完全な<font weight='bold'>ディスプレイ色補正</font>を行うために使用できます。
+
+  <font weight='bold'>既存のプロファイルから複数の (追加の) 3D LUT を作成する</font>
+  「設定」で目的のプロファイルを選択した状態で、「プロファイリング後に 3D LUT を作成」チェックボックスのチェックを外します。
+
+  <font weight='bold'>適切なソース色空間とトーンカーブの選択</font>
+  3D LUT および ICC デバイスリンクプロファイルでは、ソース色空間とトーンカーブを事前に設定する必要があり、色変換全体の固定された一部となります (実行時に動的にリンクされる ICC デバイスプロファイルとは異なります)。例として、HD 映像素材は通常 Rec. 709 規格に従ってマスタリングされており、2.2〜2.4 程度の純粋なべき乗ガンマ (黒出力オフセット 100% の相対ガンマ) または Rec. 1886 トーンカーブ (黒出力オフセット 0% の絶対ガンマ) のいずれかが使われます。黒出力オフセットを 0% から 100% の間の値に設定することで、Rec. 1886 相当と純粋なべき乗ガンマの中間的な設定も可能です。
+
+  <font weight='bold'>「絶対」ガンマと「相対」ガンマ</font>
+  実際のディスプレイのゼロでない黒レベルに対応するため、トーンカーブはそれに応じてオフセットおよびスケーリングする必要があります。
+  「絶対」ガンマでは、50% 入力時の実際の出力が理想的なべき乗カーブの出力と一致しません (黒レベルがゼロでない限り)。
+  「相対」ガンマでは、50% 入力時の実際の出力が理想的なべき乗カーブの出力と一致します。
+
+  <font weight='bold'>レンダリングインテント</font>
+  ソース色空間で定められた白色点とは異なる白色点にキャリブレーションしており、3D LUT でもその白色点を使用したい場合は、「相対的な色域を維持」を選択してください。そうでない場合は、「白色点スケーリング付き絶対的な色域を維持」を選択してください (白色点スケーリングにより、ソース色空間の白色点がディスプレイの色域外にある場合に絶対的測色モードで発生し得るクリッピングを防ぎます)。また、ディスプレイの色域内に収めるためにソース色空間を圧縮または拡張する非測色的なレンダリングインテントを使用することもできます (測色精度が求められる場合は推奨されません)。
+"info.calibration_settings": |-
+  <font weight='bold'>キャリブレーション</font>は、選択した白色点や輝度に合わせて<font weight='bold'>ディスプレイを対話的に調整</font>するとともに、必要に応じて選択したトーンカーブを満たしグレーバランスを確保するための <font weight='bold'>1D LUT キャリブレーションカーブ</font> (LUT = Look Up Table) を作成することで行います。キャリブレーション時にディスプレイの調整のみを行い、1D LUT カーブの生成をスキップしたい場合は、トーンカーブを「測定値のまま」に設定する必要がある点にご注意ください。1D LUT キャリブレーションは完全なディスプレイ色補正には使用<font weight='bold'>できません</font>。その目的には <font weight='bold'>ICC デバイスプロファイル</font>または <font weight='bold'>3D LUT</font> を作成し、それらに対応したアプリケーションで使用する必要があります。ただし、1D LUT キャリブレーションはプロファイリングや 3D LUT キャリブレーションを補完する役割を果たします。
+"info.display_instrument": |-
+  該当する場合は、<font weight='bold'>ディスプレイの動的画質設定をすべて無効にしてください</font>。これにはダイナミックコントラスト、調光機能、自動輝度調整などの機能が含まれます。
+
+  ディスプレイの画面に直接光が当たらないようにしてください。
+
+  ディスプレイが <font weight='bold'>OLED</font> や<font weight='bold'>プラズマ</font>テレビ、または映像内容によって光出力が変化するその他の方式である場合は、<font weight='bold'>白レベルドリフト補正</font>を有効にしてください。
+
+  測色器が<font weight='bold'>分光測色計</font>であり、黒レベルが安定したディスプレイで密着測定を行う場合は、<font weight='bold'>測色器の黒レベルドリフト補正</font>を有効にすることをお勧めします。
+
+  測色器が<font weight='bold'>色彩計</font>である場合は、お使いのディスプレイまたはディスプレイ技術の種類に適した<font weight='bold'>測定モード</font>または<font weight='bold'>補正</font>を使用してください。一部の測色器 (例: K-10、Spyder4/5/X) では、特定のディスプレイ方式向けに調整済みの測定モードを選択できる場合があります。
+"info.display_instrument.warmup": |-
+  測定を開始する前に、少なくとも <font weight='bold'>30 分間</font>ディスプレイの<font weight='bold'>ウォームアップ</font>を行ってください。測色器をディスプレイに密着させて使用する場合は、その間ディスプレイ上に置いたままにしておくのも良い方法です。
+"info.display_tech": |-
+  <font weight='bold'>LCD White LED</font> (通常色域、sRGB カバー率最大 100% の WLED) は、最も一般的な液晶バックライト技術です。このカテゴリには、2010 年以降のほとんどのノート PC、汎用/オフィス向けモニター、非 HDR ゲーミングモニター、および 2009 年から 2015 年半ばまでの Apple iMac/MacBook が含まれます。
+
+  <font weight='bold'>LCD PFS 蛍光体 WLED</font> は広色域バックライトで、P3 または Adobe RGB カバー率が約 90〜99% (メーカー公称値) の 2 種類の一般的なバリエーションがあります。P3 色域カテゴリの代表的なディスプレイには、Apple iMac 4K/5K Retina (Late 2015 以降)、MacBook Pro Retina (Late 2016 以降)、および一部の HDR 対応デスクトップモニターが含まれます。Adobe RGB 色域カテゴリには、EIZO CG2730、HP DreamColor Z24x G2、NEC PA271Q などのプロ向けディスプレイが含まれます。
+
+  <font weight='bold'>LCD Quantum Dot LED</font> は P3 をほぼ完全にカバーする広色域を持ち、Samsung QLED テレビなどで一般的に使用されています。
+
+  <font weight='bold'>WOLED</font> は高い P3 カバー率を持つ広色域方式で、LG OLED テレビなどで一般的に使用されています。
+
+  <font weight='bold'>RGB OLED/AMOLED</font> は Adobe RGB や P3 をほぼ完全にカバーする広色域を持ち、一部のプロ向けモニターやノート PC、高品質なスマートフォンなどで使用されています。
+
+  <font weight='bold'>LCD GB-r-LED</font> (GB-LED とも呼ばれます) は、Adobe RGB カバー率約 99% (メーカー公称値) の広色域を持ちます。このカテゴリの代表的なディスプレイには、Dell U2413、EIZO CG247/CG277、NEC PA242W/PA272W などがあります。
+
+  <font weight='bold'>LCD RGB LED</font> は、Adobe RGB をほぼ完全にカバーする広色域を持ちます。このカテゴリの代表的なディスプレイには、Samsung XL20/XL24/XL30 や HP DreamColor LP2480zx などがあります。
+
+  <font weight='bold'>LCD CCFL</font> および <font weight='bold'>LCD CCFL Wide Gamut</font> は、2009 年以前のディスプレイで一般的に使用されていた旧世代のバックライト技術です。
+"info.display_tech.linklabel.displayspecifications.com": |-
+  displayspecifications.com でモニター/テレビと対応する技術を調べる
+"info.display_tech.linklabel.everymac.com": |-
+  everymac.com で iMac/MacBook/iPad と対応するディスプレイ技術を調べる
+"info.display_tech.show": |-
+  一般的なディスプレイ技術に関する情報を表示
+"info.mr_settings": |-
+  測定されたパッチの色誤差に関する詳細な統計情報を含む測定レポートを通じて、ICC プロファイルまたは 3D LUT の<font weight='bold'>精度を検証</font>できます。
+
+  3D LUT を検証する際は、その 3D LUT を作成したときと同じ設定を必ず使用してください。
+
+  <font weight='bold'>ヒント:</font> 測定レポートの代わりにセルフチェックレポートを作成するには、キーボードの ALT キーを押しながら実行します。
+"info.profile_settings": |-
+  <font weight='bold'>プロファイリング</font>とは、ディスプレイを<font weight='bold'>特性化</font>し、その応答を <font weight='bold'>ICC デバイスプロファイル</font>に記録するプロセスです。ICC デバイスプロファイルは、ICC カラーマネジメントに対応したアプリケーションで完全な<font weight='bold'>ディスプレイ色補正</font>を行うために使用でき、また 3D LUT に対応したアプリケーション向けに同じ役割を果たす <font weight='bold'>3D LUT</font> (LUT = Look Up Table) を作成するためにも使用できます。
+
+  測定するパッチの数は、生成されるプロファイルの到達精度に影響します。ディスプレイが優れた加法混色特性とリニアリティを備えている場合、実用的な品質の 3x3 マトリックス＋カーブベースのプロファイルであれば数十パッチで十分なことがあります。一部のプロ向けディスプレイはこれに該当します。可能な限り最高の精度が求められる場合は、数百から数千パッチ程度を用いた LUT ベースのプロファイルが推奨されます。<font weight='bold'>「自動最適化」</font>テストチャート設定は、ディスプレイの非線形性や実際の応答を自動的に考慮するため、最高品質の結果を得るために使用すべきです。この設定では、スライダーを調整してプロファイル精度と測定・計算時間のバランスを選択できます。
+"infoframe.default_text": |-
+
+"infoframe.title": |-
+  ログ
+"infoframe.toggle": |-
+  ログウィンドウを表示
+"initial": |-
+  初期値
+"initializing_gui": |-
+  GUI を初期化中...
+"ink_jet_printer": |-
+  インクジェットプリンター
+"input_device_profile": |-
+  入力デバイスプロファイル
+"input_table": |-
+  入力テーブル
+"install_display_profile": |-
+  ディスプレイデバイスプロファイルをインストール...
+"install_local_system": |-
+  システム全体にインストール
+"install_user": |-
+  現在のユーザーのみにインストール
+"instrument": |-
+  測色器
+"instrument.calibrate": |-
+  測色器に遮光キャップを装着する (該当する場合) か、暗い艶消し面の上、またはキャリブレーション基準板の上 (該当する場合) に置き、OK を押して測色器のセルフキャリブレーションを行ってください。
+"instrument.calibrate.colormunki": |-
+  ColorMunki センサーをセルフキャリブレーション位置に設定し、OK を押して測色器をキャリブレーションしてください。
+"instrument.calibrate.reflective": |-
+  測色器を反射白色基準板 (シリアル番号 %s) の上に置き、OK を押して測色器のセルフキャリブレーションを行ってください。
+"instrument.calibrate.spyderx": |-
+  測色器に遮光キャップを装着するか、暗い艶消し面の上に置き、OK を押して測色器のセルフキャリブレーションを行ってください。
+"instrument.calibrating": |-
+  測色器をキャリブレーション中...
+"instrument.colormunki": |-
+  ColorMunki Design/Photo, i1Studio
+"instrument.connect": |-
+  測色器を接続してください。
+"instrument.initializing": |-
+  測色器をセットアップしています。しばらくお待ちください...
+"instrument.measure_ambient": |-
+  環境光の測定に専用キャップが必要な測色器の場合は装着してください。環境光を測定するには、測色器を上向きにしてディスプレイの横に置きます。色評価用ライトブースを測定する場合は、メタメリズムのないグレーカードをブース内に置き、測色器をそれに向けてください。環境光の測定に関する詳しい手順は、お使いの測色器のマニュアルに記載されている場合があります。OK を押して測定を開始してください。
+"instrument.place_on_screen": |-
+  測色器をテストウィンドウの上に置き、OK をクリックして続行してください。
+"instrument.place_on_screen.madvr": |-
+  (%i) %s をテストエリアに置いてください
+"instrument.reposition_sensor": |-
+  測色器のセンサー位置が正しくないため測定に失敗しました。センサーの位置を修正してから OK をクリックして続行してください。
+"instrument.spyder2024.measurement_mode.unsupported": |-
+  Spyder 2024 の「%s」測定モードは、Spyder 2024 ドライバーの不具合により ArgyllCMS %s では動作しません。このモードでの測定は失敗するか、信頼できない結果になります。
+
+  別の測定モード (例: 「LCD White LED」または「LCD (汎用)」とお使いのディスプレイ用の色彩計補正 (CCMX) の組み合わせ) を選択するか、修正版が利用可能になり次第 ArgyllCMS を更新してください。
+"internal": |-
+  内部
+"interval": |-
+  間隔
+"invert_selection": |-
+  選択を反転
+"ipt": |-
+  IPT
+"is_embedded": |-
+  埋め込み
+"is_illuminant": |-
+  光源
+"is_linear": |-
+  リニア
+"lang.confirm_restart": |-
+  言語設定は次回 DisplayCAL の起動時に反映されます。今すぐ DisplayCAL を再起動しますか？
+"laptop.icc": |-
+  ノート PC (ガンマ 2.2)
+"level": |-
+  レベル
+"libXss.so": |-
+  X11 スクリーンセーバー拡張
+"library.not_found.warning": |-
+  ライブラリ「%s」(%s) が見つかりませんでした。続行する前にインストールされていることを確認してください。
+"license": |-
+  ライセンス
+"license_info": |-
+  GPL ライセンスの下で公開されています
+"linear": |-
+  リニア
+"link.address.copy": |-
+  リンクのアドレスをコピー
+"log.autoshow": |-
+  ログウィンドウを自動的に表示
+"luminance": |-
+  輝度
+"lut_access": |-
+  ビデオカードのガンマテーブルへのアクセス
+"lut_access.unsupported": |-
+  お使いのグラフィックスドライバーまたはハードウェアは、読み込み可能なガンマランプまたはキャリブレーションに対応していません。デバイスドライバーの更新が必要な場合があります。
+"macos.bugs.cal.warning": |-
+  macOS プレビューや QuickLook のように Apple CMM (カラーマネジメントモジュール) を使用するアプリケーションは、キャリブレーションの黒点色相補正に対応していません。
+
+  独自のカラーマネジメントを使用するアプリケーション (Adobe ACE を使用する Adobe Creative Suite、littleCMS を使用する GIMP や Krita などのオープンソース画像アプリケーション、またはカラーマネジメントに 3D LUT を使用するアプリケーションなど) は影響を受けません。
+
+  キャリブレーションの黒点色相補正を無効にしますか？
+"macos.bugs.profile.warning": |-
+  macOS プレビューや QuickLook のように Apple CMM (カラーマネジメントモジュール) を使用するアプリケーションは、黒点補正を伴う「単一カーブ＋マトリックス」以外のディスプレイプロファイル形式に対応していません。
+
+  独自のカラーマネジメントを使用するアプリケーション (Adobe ACE を使用する Adobe Creative Suite、littleCMS を使用する GIMP や Krita などのオープンソース画像アプリケーション、またはカラーマネジメントに 3D LUT を使用するアプリケーションなど) は影響を受けません。
+
+  プロファイル形式を「単一カーブ＋マトリックス」に設定し、黒点補正を有効にしますか？
+"madhcnet.outdated": |-
+  インストールされている %s (%s) のバージョンが古くなっています。最新の madVR バージョン (少なくとも %i.%i.%i.%i) に更新してください。
+"madtpg.launch.failure": |-
+  madTPG が見つからないか、起動できませんでした。
+"madvr.not_found": |-
+  madVR DirectShow フィルターがレジストリに見つかりませんでした。インストールされていることを確認してください。
+"madvr.outdated": |-
+  使用されている madVR のバージョンが古くなっています。最新バージョン (少なくとも %i.%i.%i.%i) に更新してください。
+"madvr.wrong_levels_detected": |-
+  RGB レベル 0 と 16 の間の測定輝度差が 0.02 cd/m² 未満です。ディスプレイ側の入力レベルまたは黒レベル設定が誤っているか、グラフィックスカードまたは madVR の出力レベル設定が誤っている可能性があります。グラフィックスカードドライバーがフルレンジ RGB (0-255) 出力に設定されている場合は、madVR の当該ディスプレイデバイス向け出力レベルを TV レベル (16-235) に変更してください。
+"magenta": |-
+  マゼンタ
+"make_and_model": |-
+  メーカーとモデル
+"manufacturer": |-
+  メーカー
+"mastering_display_black_luminance": |-
+  マスタリングディスプレイ黒レベル
+"mastering_display_peak_luminance": |-
+  マスタリングディスプレイピーク輝度
+"matrix": |-
+  マトリックス
+"matte": |-
+  マット
+"max": |-
+  最大
+"maximal": |-
+  最大
+"measure": |-
+  測定
+"measure.darken_background": |-
+  黒背景
+"measure.darken_background.warning": |-
+  注意: 「黒背景」を選択すると画面全体が覆われ、ディスプレイ調整ウィンドウが見えなくなります！マルチスクリーン環境の場合は、測定を開始する前にディスプレイ調整ウィンドウを別の画面に移動するか、キーボードで操作してください (測定を中止するには Q キーを押します。測定がすでに実行中の場合は、少し待ってからもう一度 Q キーを押してください)。
+"measure.override_display_settle_time_mult": |-
+  ディスプレイ安定待ち時間倍率を上書き
+"measure.override_min_display_update_delay_ms": |-
+  最小ディスプレイ更新遅延を上書き
+"measure.testchart": |-
+  テストチャートを測定
+"specplot.choose": |-
+  specplot 用のファイルを選択してください
+"specplot.run": |-
+  specplot を実行...
+"measureframe.center": |-
+  中央
+"measureframe.center.manual": |-
+  このウィンドウを画面の中央に配置してください
+"measureframe.info": |-
+  測定ウィンドウを画面上の目的の位置に移動し、必要に応じてサイズを変更してください。ほぼウィンドウ全体の領域が測定パッチの表示に使用されます。円は測色器を配置する際の目安です。
+
+  測色器をウィンドウ上に置き、「測定開始」をクリックしてください。キャンセルしてメインウィンドウに戻るには、測定ウィンドウを閉じてください。
+"measureframe.measurebutton": |-
+  測定開始
+"measureframe.title": |-
+  測定エリア
+"measureframe.zoomin": |-
+  拡大
+"measureframe.zoommax": |-
+  最大化 / 元のサイズに戻す
+"measureframe.zoomnormal": |-
+  標準サイズ
+"measureframe.zoomout": |-
+  縮小
+"measurement.play_sound": |-
+  連続測定時に音声で通知する
+"measurement.untethered": |-
+  非接続測定
+"measurement_file.check_sanity": |-
+  測定ファイルをチェック...
+"measurement_file.check_sanity.auto": |-
+  測定ファイルを自動的にチェック
+"measurement_file.check_sanity.auto.warning": |-
+  測定ファイルの自動チェックは実験的な機能である点にご注意ください。自己責任でご使用ください。
+"measurement_file.choose": |-
+  測定ファイルを選択してください
+"measurement_file.choose.colorimeter": |-
+  色彩計の測定ファイルを選択してください
+"measurement_file.choose.reference": |-
+  リファレンス測定ファイルを選択してください
+"measurement_mode": |-
+  モード
+"measurement_mode.adaptive": |-
+  アダプティブ
+"measurement_mode.dlp": |-
+  DLP
+"measurement_mode.factory": |-
+  工場出荷時キャリブレーション
+"measurement_mode.generic": |-
+  汎用
+"measurement_mode.highres": |-
+  HiRes
+"measurement_mode.lcd": |-
+  LCD (汎用)
+"measurement_mode.lcd.ccfl": |-
+  LCD CCFL
+"measurement_mode.lcd.ccfl.2": |-
+  LCD CCFL Type 2
+"measurement_mode.lcd.oled": |-
+  OLED
+"measurement_mode.lcd.white_led": |-
+  LCD White LED
+"measurement_mode.lcd.wide_gamut.ccfl": |-
+  LCD CCFL Wide Gamut
+"measurement_mode.lcd.wide_gamut.gb_led": |-
+  LCD GB-r-LED
+"measurement_mode.lcd.wide_gamut.led": |-
+  LCD PFS Phosphor WLED, RGB LED
+"measurement_mode.lcd.wide_gamut.rgb_led": |-
+  LCD RGB LED
+"measurement_mode.raw": |-
+  Raw
+"measurement_mode.refresh": |-
+  リフレッシュ (汎用)
+"measurement_report": |-
+  測定レポート...
+"measurement_report.update": |-
+  測定または均一性レポートを更新...
+"measurement_report_choose_chart": |-
+  測定するテストチャートを選択してください。
+"measurement_report_choose_chart_or_reference": |-
+  テストチャートまたはリファレンスを選択してください。
+"measurement_report_choose_profile": |-
+  検証するプロファイルを選択してください。
+"measurement_type": |-
+  測定タイプ
+"measurements.complete": |-
+  測定が完了しました！測定ファイルを含むフォルダーを開きますか？
+"measurements.invalid": |-
+  測定値が無効です。
+"measuring.characterization": |-
+  特性化用のカラースウォッチを測定中...
+"media_attributes": |-
+  メディア属性
+"media_black_point": |-
+  メディア黒点
+"media_relative_colorimetric": |-
+  メディア相対的な色域を維持
+"media_white_point": |-
+  メディア白色点
+"menu.about": |-
+  バージョン情報...
+"menu.file": |-
+  ファイル
+"menu.help": |-
+  ?
+"menu.language": |-
+  言語
+"menu.options": |-
+  オプション
+"menu.tools": |-
+  ツール
+"menuitem.quit": |-
+  終了
+"menuitem.set_argyll_bin": |-
+  ArgyllCMS 実行ファイルの場所を指定...
+"metadata": |-
+  メタデータ
+"method": |-
+  方式
+"min": |-
+  最小
+"minimal": |-
+  最小
+"model": |-
+  モデル
+"motion_picture_film_scanner": |-
+  映画用フィルムスキャナー
+"mswin.open_display_settings": |-
+  Windows ディスプレイ設定を開く...
+"named_color_profile": |-
+  名前付きカラープロファイル
+"named_colors": |-
+  名前付きカラー
+"native": |-
+  ネイティブ
+"negative": |-
+  ネガ
+"no": |-
+  いいえ
+"no_settings": |-
+  このファイルには設定が含まれていません。
+"no_settings.load_from_profile": |-
+  このキャリブレーションファイルにはキャリブレーションカーブのみが含まれており、設定は含まれていません (例: プロファイル作成のみのセッション中に保存されたビデオカードのガンマテーブル)。同じ場所にある同名のプロファイルに、そのセッションの設定が保持されています:
+  %s
+
+  代わりにこのプロファイルから設定を読み込みますか？
+"none": |-
+  なし
+"not_applicable": |-
+  該当なし
+"not_connected": |-
+  未接続
+"not_found": |-
+  「%s」が見つかりませんでした。
+"not_now": |-
+  後で
+"number_of_entries": |-
+  エントリ数
+"number_of_entries_per_channel": |-
+  チャンネルあたりのエントリ数
+"observer": |-
+  観察者
+"observer.1931_2": |-
+  CIE 1931 2°
+"observer.1955_2": |-
+  Stiles & Burch 1955 2°
+"observer.1964_10": |-
+  CIE 1964 10°
+"observer.1964_10c": |-
+  CIE 1964 10° / 1931 2° ハイブリッド
+"observer.1978_2": |-
+  Judd & Vos 1978 2°
+"observer.2012_2": |-
+  CIE 2012 2°
+"observer.2012_10": |-
+  CIE 2012 10°
+"observer.2015_2": |-
+  CIE 2015 2°
+"observer.2015_10": |-
+  CIE 2015 10°
+"observer.shaw": |-
+  Shaw & Fairchild 1997 2°
+"oem.import.auto": |-
+  色彩計に Windows 用のソフトウェア CD が付属している場合は、今すぐ挿入してください（ソフトウェアの自動インストールが開始された場合は中止してください）。
+
+  CD がない場合や、必要なファイルが他に見つからない場合は、Web からダウンロードされます。
+"oem.import.auto.download_selection": |-
+  検出された測色器に基づいて事前選択が行われました。ダウンロードするファイルを選択してください。
+"oem.import.auto_windows": |-
+  色彩計のメーカー製ソフトウェアがインストールされている場合、ほとんどの場合で必要なファイルが自動的に見つかります。
+"office_web.icc": |-
+  オフィス & Web (D65、ガンマ 2.2)
+"offset": |-
+  オフセット
+"offset_lithography": |-
+  オフセット印刷
+"ok": |-
+  OK
+"or": |-
+  または
+"osd": |-
+  OSD
+"other": |-
+  その他
+"out": |-
+  出力
+"out_of_gamut_tag": |-
+  色域外タグ
+"output.profile": |-
+  変換先プロファイル
+"output_device_profile": |-
+  出力デバイスプロファイル
+"output_levels": |-
+  出力レベル
+"output_offset": |-
+  出力オフセット
+"output_table": |-
+  出力テーブル
+"overwrite": |-
+  上書き
+"panel.surface": |-
+  パネル表面
+"panel.type": |-
+  パネルタイプ
+"passive_matrix_display": |-
+  パッシブマトリクスディスプレイ
+"patch.layout.select": |-
+  パッチレイアウトを選択してください:
+"patches": |-
+  パッチ
+"patterngenerator.prisma.specify_host": |-
+  Prisma Video Processor のホスト名を指定してください（例: Windows の場合は prisma-0123、Linux/Mac OS X の場合は prisma-0123.local）。Prisma の管理用 Web インターフェースで変更していない限り、ホスト名は Prisma 底面のラベルに記載されています。または、IP アドレスが分かっている場合はそれを入力してください（例: 192.168.1.234）。
+"patterngenerator.sync_lost": |-
+  パターンジェネレーターとの同期が失われました。
+"pause": |-
+  一時停止
+"pcs_illuminant_xyz": |-
+  PCS イルミナント XYZ
+"pcs_relative_cct": |-
+  PCS 相対 CCT
+"pcs_relative_lab": |-
+  PCS 相対 L*a*b*
+"pcs_relative_xyz": |-
+  PCS 相対 XYZ
+"pcs_to_device_intent_0": |-
+  PCS からデバイス: インテント 0
+"pcs_to_device_intent_1": |-
+  PCS からデバイス: インテント 1
+"pcs_to_device_intent_2": |-
+  PCS からデバイス: インテント 2
+"perceptual": |-
+  知覚的
+"photo.icc": |-
+  写真 (D50、ガンマ 2.2)
+"photo_imagesetter": |-
+  フォトイメージセッター
+"photographic_paper_printer": |-
+  印画紙プリンター
+"platform": |-
+  プラットフォーム
+"please_wait": |-
+  お待ちください...
+"port.invalid": |-
+  無効なポート: %s
+"positive": |-
+  Positive
+"preferred_cmm": |-
+  優先 CMM
+"prepress.icc": |-
+  プリプレス (D50、130 cd/m²、L*)
+"preserve_hue": |-
+  色相を維持
+"preserve_luminance": |-
+  輝度を維持
+"preserve_saturation": |-
+  彩度を維持
+"preset": |-
+  プリセット
+"preview": |-
+  プレビュー
+"profile": |-
+  プロファイル
+"profile.advanced_gamap": |-
+  詳細設定...
+"profile.b2a.hires": |-
+  測色的な PCS からデバイスへのテーブルの実効解像度を向上させる
+"profile.b2a.lowres.warning": |-
+  このプロファイルには、適切な動作に不可欠な高品質の PCS からデバイスへのテーブルが含まれていないようです。今すぐ高品質なテーブルを生成しますか？これには数分かかります。
+"profile.b2a.smooth": |-
+  スムージング
+"profile.choose": |-
+  プロファイルを選択してください。
+"profile.confirm_regeneration": |-
+  プロファイルを再生成しますか？
+"profile.current": |-
+  現在のプロファイル
+"profile.do_not_install": |-
+  プロファイルをインストールしない
+"profile.iccv4.unsupported": |-
+  バージョン 4 の ICC プロファイルはサポートされていません。
+"profile.import.success": |-
+  プロファイルがインポートされました。システム設定の「カラー」から手動で割り当てて有効化する必要がある場合があります。
+"profile.info": |-
+  プロファイル情報
+"profile.info.show": |-
+  プロファイル情報を表示
+"profile.install": |-
+  プロファイルをインストール
+"profile.install.error": |-
+  プロファイルをインストール／有効化できませんでした。
+"profile.install.success": |-
+  プロファイルがインストールされ、有効化されました。
+"profile.install.warning": |-
+  プロファイルはインストールされましたが、問題が発生している可能性があります。
+"profile.install_local_system": |-
+  システム全体のデフォルトとしてプロファイルをインストール
+"profile.install_network": |-
+  ネットワーク全体にプロファイルをインストール
+"profile.install_user": |-
+  現在のユーザーのみにプロファイルをインストール
+"profile.invalid": |-
+  無効なプロファイルです。
+"profile.load_error": |-
+  ディスプレイプロファイルを読み込めませんでした。
+"profile.load_on_login": |-
+  ログイン時にキャリブレーションを読み込む
+"profile.load_on_login.handled_by_os": |-
+  OS にキャリブレーションの読み込みを任せる（精度および信頼性が低下します）
+"profile.name": |-
+  プロファイル名
+"profile.name.placeholders": |-
+  プロファイル名には次のプレースホルダを使用できます:
+
+  %a	省略形の曜日名
+  %A	完全な曜日名
+  %b	省略形の月名
+  %B	完全な月名
+  %d	日
+  %H	時（24時間表記）
+  %I	時（12時間表記）
+  %j	年の通算日数
+  %m	月
+  %M	分
+  %p	AM/PM
+  %S	秒
+  %U	週（日曜日を週の始まりとする）
+  %w	曜日（日曜日は 0）
+  %W	週（月曜日を週の始まりとする）
+  %y	年（下2桁）
+  %Y	年（4桁）
+"profile.no_embedded_ti3": |-
+  このプロファイルには Argyll 互換の測定データが含まれていません。
+"profile.no_suitable_pcs_candidate": |-
+  ディスプレイの原色に適した PCS 候補が見つかりませんでした。
+"profile.no_targ": |-
+  このプロファイルにはターゲット情報が含まれていません。
+"profile.no_vcgt": |-
+  このプロファイルにはキャリブレーションカーブが含まれていません。
+"profile.only_named_color": |-
+  「Named Color」タイプのプロファイルのみ使用できます。
+"profile.quality": |-
+  プロファイル品質
+"profile.quality.b2a.low": |-
+  低品質の PCS からデバイスへのテーブル
+"profile.quality.b2a.low.info": |-
+  デバイスリンクまたは 3D LUT を作成するために、逆方向のデバイスから PCS への色域マッピングのみに使用する場合は、このオプションを選択してください
+"profile.required_tags_missing": |-
+  プロファイルに必要なタグが不足しています: %s
+"profile.self_check": |-
+  プロファイルセルフチェック ΔE*76
+"profile.self_check.avg": |-
+  平均
+"profile.self_check.max": |-
+  最大
+"profile.self_check.rms": |-
+  RMS
+"profile.set_save_path": |-
+  保存先を選択...
+"profile.settings": |-
+  プロファイリング設定
+"profile.share": |-
+  プロファイルをアップロード...
+"profile.share.avg_dE_too_high": |-
+  プロファイルの ΔE が高すぎます（実測値 = %s、しきい値 = %s）。
+"profile.share.b2a_resolution_too_low": |-
+  プロファイルの PCS からデバイスへのテーブルの解像度が低すぎます。
+"profile.share.enter_info": |-
+  OpenSUSE「ICC Profile Taxi」サービスを通じて、プロファイルを他のユーザーと共有できます。
+
+  以下に分かりやすい説明とディスプレイデバイスのプロパティを入力してください。ディスプレイデバイスの設定は OSD から読み取り、デフォルトから変更した該当設定のみを入力してください。
+
+  例: ほとんどのディスプレイデバイスでは、選択したプリセット名、明るさ、コントラスト、色温度や白色点 RGB ゲイン、およびガンマが該当します。ノートパソコンの場合は通常、明るさのみです。ディスプレイデバイスのキャリブレーション中に追加の設定を変更した場合は、可能であればそれらも入力してください。
+"profile.share.meta_missing": |-
+  プロファイルに必要なメタ情報が含まれていません。
+"profile.share.success": |-
+  プロファイルのアップロードが完了しました。
+"profile.tags.A2B0.shaper_curves.input": |-
+  A2B0 入力シェイパーカーブ
+"profile.tags.A2B0.shaper_curves.output": |-
+  A2B0 出力シェイパーカーブ
+"profile.tags.A2B1.shaper_curves.input": |-
+  A2B1 入力シェイパーカーブ
+"profile.tags.A2B1.shaper_curves.output": |-
+  A2B1 出力シェイパーカーブ
+"profile.tags.A2B2.shaper_curves.input": |-
+  A2B2 入力シェイパーカーブ
+"profile.tags.A2B2.shaper_curves.output": |-
+  A2B2 出力シェイパーカーブ
+"profile.tags.B2A0.shaper_curves.input": |-
+  B2A0 入力シェイパーカーブ
+"profile.tags.B2A0.shaper_curves.output": |-
+  B2A0 出力シェイパーカーブ
+"profile.tags.B2A1.shaper_curves.input": |-
+  B2A1 入力シェイパーカーブ
+"profile.tags.B2A1.shaper_curves.output": |-
+  B2A1 出力シェイパーカーブ
+"profile.tags.B2A2.shaper_curves.input": |-
+  B2A2 入力シェイパーカーブ
+"profile.tags.B2A2.shaper_curves.output": |-
+  B2A2 出力シェイパーカーブ
+"profile.testchart_recommendation": |-
+  より高品質なプロファイルを作成するにはサンプル数の多いテストチャートが推奨されますが、測定に時間がかかります。推奨されるテストチャートを使用しますか？
+"profile.type": |-
+  プロファイルタイプ
+"profile.type.gamma_matrix": |-
+  ガンマ + マトリクス
+"profile.type.lut.lab": |-
+  L*a*b* LUT
+"profile.type.lut.xyz": |-
+  XYZ LUT
+"profile.type.lut_matrix.xyz": |-
+  XYZ LUT + マトリクス
+"profile.type.lut_rg_swapped_matrix.xyz": |-
+  XYZ LUT + スワップマトリクス
+"profile.type.shaper_matrix": |-
+  カーブ + マトリクス
+"profile.type.single_gamma_matrix": |-
+  単一ガンマ + マトリクス
+"profile.type.single_shaper_matrix": |-
+  単一カーブ + マトリクス
+"profile.unsupported": |-
+  サポートされていないプロファイルタイプ（%s）または色空間（%s）です。
+"profile.update": |-
+  プロファイルを更新
+"profile_associations": |-
+  プロファイルの関連付け...
+"profile_associations.changing_system_defaults.warning": |-
+  現在システムのデフォルト設定を変更しています
+"profile_associations.use_my_settings": |-
+  このディスプレイデバイスに自分の設定を使用する
+"profile_class": |-
+  プロファイルクラス
+"profile_connection_space_pcs": |-
+  プロファイル接続空間 (PCS)
+"profile_loader": |-
+  プロファイルローダー
+"profile_loader.disable": |-
+  プロファイルローダーを無効にする
+"profile_loader.exceptions.known_app.error": |-
+  %s の実行中、プロファイルローダーは自動的に自身を無効化します。この動作は上書きできません。
+"profile_loader.exit_warning": |-
+  本当にプロファイルローダーを終了しますか？ディスプレイ構成を変更しても、キャリブレーションが自動的に再読み込みされなくなります！
+"profile_loader.fix_profile_associations": |-
+  プロファイルの関連付けを自動的に修正
+"profile_loader.fix_profile_associations_warning": |-
+  プロファイルローダーが実行されている間、ディスプレイ構成を変更した際にプロファイルの関連付けを管理できます。
+
+  続行する前に、上に表示されているプロファイルの関連付けが正しいことを確認してください。正しくない場合は、次の手順に従ってください:
+
+  1. Windows のディスプレイ設定を開きます。
+  2. 接続されているすべてのディスプレイを有効にします（拡張デスクトップ）。
+  3. プロファイルの関連付けを開きます。
+  4. 各ディスプレイデバイスに正しいプロファイルが割り当てられていることを確認し、プロファイルの関連付けを閉じます。
+  5. Windows のディスプレイ設定で、以前のディスプレイ構成に戻してディスプレイ設定を閉じます。
+  6. これで「プロファイルの関連付けを自動的に修正」を有効にできます。
+"profile_loader.info": |-
+  本日これまでにキャリブレーション状態が %i 回（再）適用されました。
+  アイコンを右クリックするとメニューが表示されます。
+"profiling": |-
+  プロファイリング
+"profiling.complete": |-
+  プロファイリングが完了しました！
+"profiling.incomplete": |-
+  プロファイリングは完了していません。
+"profiling.incomplete.files_kept": |-
+  測定データを含むこの実行のファイルは次に保存されています:
+  %s
+  再測定せずにプロファイルを作成するには、「%s」を使用してください。
+"projection_television": |-
+  プロジェクションテレビ
+"projector": |-
+  プロジェクター
+"projector_mode_unavailable": |-
+  プロジェクターモードは ArgyllCMS 1.1.0 Beta 以降でのみ利用可能です。
+"quality.ultra.warning": |-
+  ウルトラ品質は、ほとんど使用すべきではないことを証明する場合（処理時間が非常に長くなります！）を除き、ほぼ使用すべきではありません。代わりに高または中品質を選択してください。
+"readme": |-
+  ReadMe
+"ready": |-
+  準備完了。
+"red": |-
+  赤
+"red_gamma": |-
+  赤ガンマ
+"red_lab": |-
+  赤 L*a*b*
+"red_matrix_column": |-
+  赤マトリクス列
+"red_maximum": |-
+  赤の最大値
+"red_minimum": |-
+  赤の最小値
+"red_tone_response_curve": |-
+  赤トーン応答カーブ
+"red_xyz": |-
+  赤 XYZ
+"reference": |-
+  リファレンス
+"reflection_hardcopy_original_colorimetry": |-
+  反射ハードコピー原稿の測色値
+"reflection_print_output_colorimetry": |-
+  反射プリント出力の測色値
+"reflective": |-
+  反射
+"reflective_scanner": |-
+  反射型スキャナー
+"remaining_time": |-
+  残り時間 (約)
+"remove": |-
+  削除
+"rendering_intent": |-
+  レンダリングインテント
+"report": |-
+  レポート
+"report.calibrated": |-
+  キャリブレーション済みディスプレイデバイスのレポート
+"report.uncalibrated": |-
+  未キャリブレーションディスプレイデバイスのレポート
+"report.uniformity": |-
+  ディスプレイデバイスの均一性を測定...
+"reset": |-
+  リセット
+"resources.notfound.error": |-
+  致命的なエラー: 必要なファイルが見つかりませんでした:
+"resources.notfound.warning": |-
+  警告: 一部の必要なファイルが見つかりませんでした:
+"response.invalid": |-
+  %s からの無効な応答: %s
+"response.invalid.missing_key": |-
+  %s からの無効な応答: キー「%s」がありません: %s
+"response.invalid.value": |-
+  %s からの無効な応答: キー「%s」の値が期待値「%s」と一致しません: %s
+"restore_defaults": |-
+  デフォルトに戻す
+"retry": |-
+  再試行
+"rgb.trc": |-
+  RGB 伝達関数
+"rgb.trc.averaged": |-
+  平均化された RGB 伝達関数
+"sRGB.icc": |-
+  sRGB
+"saturation": |-
+  彩度
+"save": |-
+  保存
+"save_as": |-
+  名前を付けて保存...
+"scene_appearance_estimates": |-
+  シーンアピアランス推定値
+"scene_colorimetry_estimates": |-
+  シーン測色推定値
+"scripting-client": |-
+  DisplayCAL スクリプティングクライアント
+"scripting-client.cmdhelptext": |-
+  空のコマンドプロンプトで Tab キーを押すと、現在のコンテキストで利用可能なコマンドを表示したり、入力済みの先頭文字から自動補完したりできます。接続中のアプリケーションでサポートされているコマンドと利用可能なパラメーターの一覧を表示するには、「getcommands」と入力してください。
+"scripting-client.detected-hosts": |-
+  検出されたスクリプティングホスト:
+"select_all": |-
+  すべて選択
+"self_check_report": |-
+  セルフチェックレポート...
+"serial_number": |-
+  シリアル番号
+"set_as_default": |-
+  デフォルトに設定
+"setting.keep_current": |-
+  現在の設定を保持
+"settings.additional": |-
+  追加設定
+"settings.basic": |-
+  基本設定
+"settings.new": |-
+  <現在の設定>
+"settings_loaded": |-
+  キャリブレーションカーブおよび次のキャリブレーション設定が読み込まれました: %s。その他のキャリブレーションオプションはデフォルトに戻され、プロファイリングオプションは変更されていません。
+"settings_loaded.cal": |-
+  プロファイルにはキャリブレーション設定のみが含まれていました。その他のオプションは変更されていません。キャリブレーションカーブは見つかりませんでした。
+"settings_loaded.cal_and_lut": |-
+  プロファイルにはキャリブレーション設定のみが含まれていました。その他のオプションは変更されず、キャリブレーションカーブが読み込まれました。
+"settings_loaded.cal_and_profile": |-
+  設定が読み込まれました。キャリブレーションカーブは見つかりませんでした。
+"settings_loaded.profile": |-
+  プロファイルにはプロファイリング設定のみが含まれていました。その他のオプションは変更されていません。キャリブレーションカーブは見つかりませんでした。
+"settings_loaded.profile_and_lut": |-
+  プロファイルにはプロファイリング設定のみが含まれていました。その他のオプションは変更されず、キャリブレーションカーブが読み込まれました。
+"sharp": |-
+  Sharp
+"show_advanced_options": |-
+  詳細オプションを表示
+"show_notifications": |-
+  通知を表示
+"silkscreen": |-
+  シルクスクリーン
+"simulation_profile": |-
+  シミュレーションプロファイル
+"size": |-
+  サイズ
+"skip_legacy_serial_ports": |-
+  レガシーシリアルポートをスキップ
+"softproof.icc": |-
+  ソフトプルーフ (5800K、160 cd/m²、L*)
+"spectral": |-
+  分光
+"spectral_resolution": |-
+  分光分解能
+"splash.simple": |-
+  シンプルなスプラッシュ画面を使用
+"ssl.certificate_verify_failed": |-
+  リモート証明書を検証できませんでした。
+"ssl.certificate_verify_failed.root_ca_missing": |-
+  ローカルシステム上に適切なルート証明書が見つからなかったため、リモート証明書を検証できませんでした。
+"ssl.handshake_failure": |-
+  ハンドシェイクに失敗しました。安全な接続を確立できませんでした。
+"startup": |-
+  起動中...
+"startup_sound.enable": |-
+  起動音を有効にする
+"success": |-
+  ...OK。
+"surround_xyz": |-
+  周囲 XYZ
+"synthicc.create": |-
+  合成 ICC プロファイルを作成...
+"target": |-
+  ターゲット
+"tc.3d": |-
+  診断用 3D ファイルを作成
+"tc.I": |-
+  知覚空間体心立方格子
+"tc.Q": |-
+  知覚空間充填準ランダム
+"tc.R": |-
+  知覚空間ランダム
+"tc.adaption": |-
+  順応
+"tc.algo": |-
+  分布
+"tc.angle": |-
+  角度
+"tc.black": |-
+  黒パッチ
+"tc.dark_emphasis": |-
+  暗部の強調
+"tc.fullspread": |-
+  反復パッチ
+"tc.gray": |-
+  ニュートラルパッチ
+"tc.i": |-
+  デバイス空間体心立方格子
+"tc.limit.sphere": |-
+  サンプルを球内に制限
+"tc.limit.sphere_radius": |-
+  半径
+"tc.multidim": |-
+  多次元
+"tc.multidim.patches": |-
+  ステップ = %s パッチ (%s ニュートラル)
+"tc.neutral_axis_emphasis": |-
+  ニュートラル軸の強調
+"tc.ofp": |-
+  最適化最遠点サンプリング
+"tc.patch": |-
+  パッチ
+"tc.patches.selected": |-
+  選択済み
+"tc.patches.total": |-
+  合計パッチ数
+"tc.precond": |-
+  事前調整プロファイル
+"tc.precond.notset": |-
+  事前調整プロファイルを選択してください。
+"tc.preview.create": |-
+  プレビューを作成しています。しばらくお待ちください...
+"tc.q": |-
+  デバイス空間充填準ランダム
+"tc.r": |-
+  デバイス空間ランダム
+"tc.single": |-
+  単一チャンネルパッチ
+"tc.single.perchannel": |-
+  チャンネルごと
+"tc.t": |-
+  インクリメンタル最遠点サンプリング
+"tc.vrml.black_offset": |-
+  RGB 黒オフセット (L*)
+"tc.vrml.use_D50": |-
+  ニュートラル RGB 白
+"tc.white": |-
+  白パッチ
+"technology": |-
+  テクノロジー
+"tempdir_should_still_contain_files": |-
+  作成されたファイルは一時ディレクトリ「%s」にまだ残っているはずです。
+"testchart.add_saturation_sweeps": |-
+  彩度スイープを追加
+"testchart.add_ti3_patches": |-
+  リファレンスパッチを追加...
+"testchart.auto_optimize.untethered.unsupported": |-
+  アンテザード仮想ディスプレイはテストチャートの自動最適化に対応していません。
+"testchart.change_patch_order": |-
+  パッチ順序を変更
+"testchart.confirm_select": |-
+  ファイルを保存しました。このテストチャートを選択しますか？
+"testchart.create": |-
+  テストチャートを作成
+"testchart.discard": |-
+  破棄
+"testchart.dont_select": |-
+  選択しない
+"testchart.edit": |-
+  テストチャートを編集...
+"testchart.export.repeat_patch": |-
+  各パッチの繰り返し:
+"testchart.file": |-
+  テストチャート
+"testchart.info": |-
+  選択されたテストチャート内のパッチ数
+"testchart.interleave": |-
+  インターリーブ
+"testchart.maximize_RGB_difference": |-
+  RGB 差を最大化
+"testchart.maximize_lightness_difference": |-
+  明度差を最大化
+"testchart.maximize_rec709_luma_difference": |-
+  輝度 (Luma) 差を最大化
+"testchart.optimize_display_response_delay": |-
+  ディスプレイの応答遅延を最小化
+"testchart.patch_sequence": |-
+  パッチ順序
+"testchart.patches_amount": |-
+  パッチ数
+"testchart.read": |-
+  テストチャートを読み込み中...
+"testchart.save_or_discard": |-
+  テストチャートは保存されていません。
+"testchart.select": |-
+  選択
+"testchart.separate_fixed_points": |-
+  追加するパッチを別の手順で選択してください。
+"testchart.set": |-
+  テストチャートファイルを選択...
+"testchart.shift_interleave": |-
+  シフト＆インターリーブ
+"testchart.sort_RGB_blue_to_top": |-
+  RGB 青を先頭に並び替え
+"testchart.sort_RGB_cyan_to_top": |-
+  RGB シアンを先頭に並び替え
+"testchart.sort_RGB_gray_to_top": |-
+  RGB グレーを先頭に並び替え
+"testchart.sort_RGB_green_to_top": |-
+  RGB 緑を先頭に並び替え
+"testchart.sort_RGB_magenta_to_top": |-
+  RGB マゼンタを先頭に並び替え
+"testchart.sort_RGB_red_to_top": |-
+  RGB 赤を先頭に並び替え
+"testchart.sort_RGB_white_to_top": |-
+  RGB 白を先頭に並び替え
+"testchart.sort_RGB_yellow_to_top": |-
+  RGB 黄を先頭に並び替え
+"testchart.sort_by_BGR": |-
+  BGR 順に並び替え
+"testchart.sort_by_HSI": |-
+  HSI 順に並び替え
+"testchart.sort_by_HSL": |-
+  HSL 順に並び替え
+"testchart.sort_by_HSV": |-
+  HSV 順に並び替え
+"testchart.sort_by_L": |-
+  L* 順に並び替え
+"testchart.sort_by_RGB": |-
+  RGB 順に並び替え
+"testchart.sort_by_RGB_sum": |-
+  RGB の合計順に並び替え
+"testchart.sort_by_rec709_luma": |-
+  輝度 (Luma) 順に並び替え
+"testchart.vary_RGB_difference": |-
+  RGB 差を変化させる
+"testchart_or_reference": |-
+  テストチャートまたはリファレンス
+"thermal_wax_printer": |-
+  熱転写ワックスプリンター
+"tone_values": |-
+  階調値
+"transfer_function": |-
+  伝達関数
+"translations": |-
+  翻訳
+"transparency": |-
+  透明度
+"trashcan.linux": |-
+  ゴミ箱
+"trashcan.mac": |-
+  ゴミ箱
+"trashcan.windows": |-
+  ごみ箱
+"tray_icon_animation": |-
+  トレイアイコンをアニメーション表示
+"trc": |-
+  トーンカーブ
+"trc.dicom": |-
+  DICOM
+"trc.gamma": |-
+  ガンマ
+"trc.hlg": |-
+  Hybrid Log-Gamma
+"trc.lstar": |-
+  L*
+"trc.rec709": |-
+  Rec. 709
+"trc.rec1886": |-
+  Rec. 1886
+"trc.should_use_viewcond_adjust": |-
+  SMPTE 240M または Rec. 709 カーブを使用する場合、正確な結果を得るために環境光レベルに応じた調整も併用してください。これを行うには、「環境光レベル」の横にあるチェックボックスをオンにし、Lux 単位で値を入力します。測色器が対応している場合は、キャリブレーション中に環境光を測定することもできます。
+"trc.smpte240m": |-
+  SMPTE 240M
+"trc.smpte2084": |-
+  SMPTE 2084
+"trc.smpte2084.hardclip": |-
+  SMPTE 2084 (ハードクリップ)
+"trc.smpte2084.rolloffclip": |-
+  SMPTE 2084 (ロールオフ)
+"trc.srgb": |-
+  sRGB
+"trc.type.absolute": |-
+  絶対
+"trc.type.relative": |-
+  相対
+"turn_off": |-
+  オフにする
+"turn_on": |-
+  オンにする
+"type": |-
+  種類
+"udev_hotplug.unavailable": |-
+  udev も hotplug も検出されませんでした。
+"ui.use_qt": |-
+  Qt ユーザーインターフェースを使用 (実験的)
+"ui.use_qt.confirm_restart": |-
+  次回 DisplayCAL の起動時にユーザーインターフェースツールキットが変更されます。今すぐ DisplayCAL を再起動しますか？
+"ui.use_qt.offer": |-
+  DisplayCAL に Qt で構築された新しいユーザーインターフェースが搭載されました。DisplayCAL 3.11 でデフォルトになり、DisplayCAL 4.0 で現在の UI を置き換える予定ですので、ぜひお試しいただき、問題が発生した場合は GitHub でご報告ください。
+
+  いつでも「%s」→「%s」→「%s」から元に戻すことができます。
+"ui.use_qt.offer.header": |-
+  新しいユーザーインターフェースを試す
+"ui.use_qt.offer.switch": |-
+  切り替えて再起動
+"unassigned": |-
+  未割り当て
+"uninstall": |-
+  アンインストール
+"uninstall_display_profile": |-
+  ディスプレイデバイスプロファイルをアンインストール...
+"unknown": |-
+  不明
+"unmodified": |-
+  変更なし
+"unnamed": |-
+  名称未設定
+"unspecified": |-
+  未指定
+"update_check": |-
+  アプリケーションの更新を確認...
+"update_check.fail": |-
+  アプリケーションの更新確認に失敗しました:
+"update_check.fail.version": |-
+  サーバー %s からのリモートバージョンファイルを解析できませんでした。
+"update_check.new_version": |-
+  更新が利用可能です: %s
+"update_check.onstartup": |-
+  起動時にアプリケーションの更新を確認する
+"update_check.uptodate": |-
+  %s は最新です。
+"update_now": |-
+  今すぐ更新
+"upload": |-
+  アップロード
+"use_fancy_progress": |-
+  装飾された進捗ダイアログを使用
+"use_separate_lut_access": |-
+  ビデオカードガンマテーブルへの個別アクセスを使用
+"use_simulation_profile_as_output": |-
+  シミュレーションプロファイルをディスプレイプロファイルとして使用
+"vcgt": |-
+  キャリブレーションカーブ
+"vcgt.mismatch": |-
+  ディスプレイ %s のビデオカードガンマテーブルが目的の状態と一致しません。
+"vcgt.unknown_format": |-
+  プロファイル「%s」のビデオカードガンマテーブル形式が不明です。
+"verification": |-
+  検証
+"verification.settings": |-
+  検証設定
+"verify.ti1": |-
+  検証用テストチャート
+"verify_extended.ti1": |-
+  拡張検証用テストチャート
+"verify_grayscale.ti1": |-
+  グレーバランス検証用テストチャート
+"verify_large.ti1": |-
+  大規模検証用テストチャート
+"verify_video.ti1": |-
+  検証用テストチャート (ビデオ)
+"verify_video_extended.ti1": |-
+  拡張検証用テストチャート (ビデオ)
+"verify_video_extended_hlg_p3_2020.ti1": |-
+  拡張検証用テストチャート (HDR ビデオ、Rec. 2020/P3、Hybrid Log-Gamma)
+"verify_video_extended_smpte2084_100_p3_2020.ti1": |-
+  拡張検証用テストチャート (HDR ビデオ、Rec. 2020/P3、SMPTE 2084、100 cd/m²)
+"verify_video_extended_smpte2084_200_p3_2020.ti1": |-
+  拡張検証用テストチャート (HDR ビデオ、Rec. 2020/P3、SMPTE 2084、200 cd/m²)
+"verify_video_extended_smpte2084_500_p3_2020.ti1": |-
+  拡張検証用テストチャート (HDR ビデオ、Rec. 2020/P3、SMPTE 2084、500 cd/m²)
+"verify_video_extended_smpte2084_1000_p3_2020.ti1": |-
+  拡張検証用テストチャート (HDR ビデオ、Rec. 2020/P3、SMPTE 2084、1000 cd/m²)
+"verify_video_large.ti1": |-
+  大規模検証用テストチャート (ビデオ)
+"verify_video_xl.ti1": |-
+  特大検証用テストチャート (ビデオ)
+"verify_video_xxl.ti1": |-
+  XXL 検証用テストチャート (ビデオ)
+"verify_video_xxxl.ti1": |-
+  XXXL 検証用テストチャート (ビデオ)
+"verify_xl.ti1": |-
+  特大検証用テストチャート
+"verify_xxl.ti1": |-
+  XXL 検証用テストチャート
+"verify_xxxl.ti1": |-
+  XXXL 検証用テストチャート
+"vga": |-
+  VGA
+"video.icc": |-
+  ビデオ (D65、Rec. 1886)
+"video_Prisma.icc": |-
+  Prisma 用ビデオ 3D LUT (D65、Rec. 709 / Rec. 1886)
+"video_ReShade.icc": |-
+  ReShade 用ビデオ 3D LUT (D65、Rec. 709 / Rec. 1886)
+"video_camera": |-
+  ビデオカメラ
+"video_card_gamma_table": |-
+  ビデオカードガンマテーブル
+"video_eeColor.icc": |-
+  eeColor 用ビデオ 3D LUT (D65、Rec. 709 / Rec. 1886)
+"video_madVR.icc": |-
+  madVR 用ビデオ 3D LUT (D65、Rec. 709 / Rec. 1886)
+"video_madVR_ST2084.icc": |-
+  madVR HDR 用ビデオ 3D LUT (D65、Rec. 2020 / SMPTE 2084 / BT.2390)
+"video_monitor": |-
+  ビデオモニター
+"video_resolve.icc": |-
+  Resolve 用ビデオ 3D LUT (D65、Rec. 709 / Rec. 1886)
+"video_resolve_ST2084_clip.icc": |-
+  Resolve HDR 用ビデオ 3D LUT (D65、Rec. 2020 / SMPTE 2084)
+"view.3d": |-
+  3D 表示
+"viewing_conditions": |-
+  観察条件
+"viewing_conditions_description": |-
+  観察条件の説明
+"vrml_to_x3d_converter": |-
+  VRML - X3D コンバーター
+"warning": |-
+  警告
+"warning.already_exists": |-
+  選択した場所にファイル「%s」がすでに存在し、上書きされます。続行しますか？
+"warning.autostart_system": |-
+  システム全体の自動起動ディレクトリを特定できませんでした。
+"warning.autostart_user": |-
+  ユーザー固有の自動起動ディレクトリを特定できませんでした。
+"warning.devlink_profile.missing": |-
+  デバイスリンクプロファイルが選択されていないため、測定パッチに 3D LUT は適用されず、レポートはシミュレーションプロファイルに対するディスプレイ自体の結果を表示します。3D LUT を検証するには、その横に保存されたデバイスリンクプロファイルを選択してください。
+"warning.discard_changes": |-
+  現在の設定への変更を本当に破棄しますか？
+"warning.gamap.out_viewcond.nondisplay": |-
+  出力先の観察条件「%s」はディスプレイの観察条件ではありません。それでも使用しますか？
+"warning.input_value_clipping": |-
+  警告: ディスプレイプロファイルの黒点より下の値はクリッピングされます！
+"warning.suspicious_delta_e": |-
+  警告: 不審な測定値が見つかりました。このチェックは sRGB に近いディスプレイデバイスを想定している点にご注意ください。お使いのディスプレイデバイスがこの想定と異なる場合（非常に広い色域を持つ場合や、トーン応答が sRGB から大きく外れている場合など）、検出されたエラーは意味を持たない可能性があります。
+
+  以下の基準の 1 つまたはすべてに一致しました:
+
+  • 異なる RGB 値を持つ連続したパッチ間で、測定値同士の ΔE*00 が不審に低い。
+  • 前のパッチに対して RGB 値が増加している RGB グレーで、明度 (L*) が低下している。
+  • 前のパッチに対して RGB 値が減少している RGB グレーで、明度 (L*) が上昇している。
+  • RGB 値に相当する sRGB 値に対する測定値の ΔE*00 および ΔL*00、ΔH*00、または ΔC*00 が異常に高い。
+
+  これは測定エラーを示唆している可能性があります。問題があると見なされた値（必ずしも誤りとは限りません）は赤で強調表示されます。測定値を慎重に確認し、受け入れるものにマークを付けてください。RGB および XYZ 値を編集することもできます。
+"warning.suspicious_delta_e.info": |-
+  Δ 列の説明:
+
+  ΔE*00 XYZ A/B: 前のパッチの測定値に対する測定値の ΔE*00 です。この値がない場合、チェック時の要因にはなっていません。値がある場合は、低すぎると見なされたことを示します。
+
+  0.5 ΔE*00 RGB A/B: 前のパッチの RGB 値に相当する sRGB 値に対する、RGB 値に相当する sRGB 値の ΔE*00（係数 0.5）です。この値がある場合、ΔE*00 XYZ A/B が低すぎるかどうかをチェックする際の比較（最小）値を表します。ごく大まかな目安として機能します。
+
+  ΔE*00 RGB-XYZ: RGB 値に相当する sRGB 値に対する測定値の ΔE*00 です。
+  ΔL*00 RGB-XYZ: RGB 値に相当する sRGB 値に対する測定値の ΔL*00 です。
+  ΔC*00 RGB-XYZ: RGB 値に相当する sRGB 値に対する測定値の ΔC*00 です。
+  ΔH*00 RGB-XYZ: RGB 値に相当する sRGB 値に対する測定値の ΔH*00 です。
+"warning.system_file": |-
+  警告:「%s」はシステムファイルです。本当に続行しますか？
+"webserver.waiting": |-
+  Web サーバー待機中:
+"welcome": |-
+  ようこそ！
+"welcome_back": |-
+  おかえりなさい！
+"white": |-
+  白
+"whitepoint": |-
+  白色点
+"whitepoint.colortemp": |-
+  色温度
+"whitepoint.colortemp.locus.blackbody": |-
+  黒体放射
+"whitepoint.colortemp.locus.curve": |-
+  色温度曲線
+"whitepoint.colortemp.locus.daylight": |-
+  昼光
+"whitepoint.set": |-
+  白色点も測定値に設定しますか？
+"whitepoint.simulate": |-
+  白色点をシミュレート
+"whitepoint.simulate.relative": |-
+  ディスプレイプロファイルの白色点に対する相対値
+"whitepoint.visual_editor": |-
+  ビジュアル白色点エディター
+"whitepoint.visual_editor.display_changed.warning": |-
+  注意: ディスプレイ構成が変更されたため、ビジュアル白色点エディターがディスプレイプロファイルを正しく復元できなくなる可能性があります。エディターを閉じた後、ディスプレイプロファイルの関連付けを慎重に確認し、DisplayCAL を再起動してください。
+"whitepoint.visual_editor.panel.dock": |-
+  パネルをエディターウィンドウにドッキング
+"whitepoint.visual_editor.panel.float": |-
+  パネルを独立したウィンドウに分離
+"whitepoint.xy": |-
+  色度座標
+"window.title": |-
+  DisplayCAL
+"windows.version.unsupported": |-
+  このバージョンの Windows はサポートされていません。
+"windows_only": |-
+  Windows のみ
+"working_dir": |-
+  作業ディレクトリ:
+"xyz_scaling": |-
+  XYZ スケーリング (「誤った von Kries」)
+"yellow": |-
+  黄
+"yellow_lab": |-
+  黄 L*a*b*
+"yellow_xyz": |-
+  黄 XYZ
+"yes": |-
+  はい

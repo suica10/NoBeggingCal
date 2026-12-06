@@ -2435,8 +2435,8 @@ class BaseFrame(wx.Frame):
                     elif isinstance(
                         child, BetterStaticFancyText
                     ) and child.Name.endswith("_info_text"):
-                        if lang.getcode() == "ko":
-                            # Korean text runs too wide on info panels with
+                        if lang.getcode() in ("ja", "ko"):
+                            # Japanese/Korean text runs too wide on info panels with
                             # default wrap of 119
                             child.maxlen = 70
                         else:
