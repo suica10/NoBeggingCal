@@ -111,7 +111,14 @@ jobs:
         run: |
             Move-Item dist/DisplayCAL-*-Setup.exe dist/DisplayCAL-Setup.exe
 
+      - name: Upload installer artifact (${{ matrix.architecture }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: DisplayCAL-${{ env.VERSION }}-Windows-${{ matrix.architecture }}
+          path: dist/DisplayCAL-Setup.exe
+
       - name: Delete old nightly Windows assets (${{ matrix.architecture }})
+        if: github.repository == 'eoyilmaz/displaycal-py3'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -122,6 +129,7 @@ jobs:
           }
 
       - name: Update nightly Windows release
+        if: github.repository == 'eoyilmaz/displaycal-py3'
         uses: WebFreak001/deploy-nightly@v3.2.0
         with:
           upload_url: https://uploads.github.com/repos/eoyilmaz/displaycal-py3/releases/291565678/assets{?name,label}
