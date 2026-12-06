@@ -86,14 +86,5 @@ def resolve_instrument_setup_needs(
 
 
 def should_show_donation_message() -> bool:
-    """Port of ``check_donation``'s config-mutating gate, minus showing the dialog.
-
-    Resets ``show_donation_message`` after a major-version update (same
-    ``getcfg("last_launch", "0.0.0")`` fallback as the wx original; the
-    snapshot-build skip is dropped since it's never reached from the Qt
-    startup path, matching :mod:`DisplayCAL.update_check`'s scope note).
-    """
-    if VERSION_TUPLE[0] > intlist(getcfg("last_launch", "0.0.0").split("."))[0]:
-        setcfg("show_donation_message", 1)
-        setcfg("last_launch", VERSION_STRING)
+    """Port of ``check_donation``'s config-mutating gate, minus showing the dialog."""
     return bool(getcfg("show_donation_message"))

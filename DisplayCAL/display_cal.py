@@ -631,13 +631,6 @@ def check_donation(parent: wx.Window, snapshot: bool) -> None:
         parent (wx.Window): Parent window to show the dialog.
         snapshot (bool): If True, the application is a snapshot build.
     """
-    if (
-        not snapshot
-        and VERSION_TUPLE[0] > intlist(getcfg("last_launch", "0.0.0").split("."))[0]
-    ):
-        setcfg("show_donation_message", 1)
-        # store the current version as the last_launch version
-        setcfg("last_launch", VERSION_STRING)
     if should_offer_qt_ui():
         # One startup dialog is enough, the donation message can wait
         wx.CallAfter(qt_ui_message, parent)
@@ -911,12 +904,14 @@ def donation_message(parent: None | wx.Window = None) -> None:
     dlg.buttonpanel.Layout()
     dlg.sizer0.SetSizeHints(dlg)
     dlg.sizer0.Layout()
+    dlg.Raise()
     if dlg.ShowModal() == wx.ID_OK:
         launch_file(f"https://{DOMAIN}/#donate")
         show_again = False
     else:
         show_again = not chkbox.Value
     setcfg("show_donation_message", int(show_again))
+    writecfg()
     dlg.Destroy()
 
 

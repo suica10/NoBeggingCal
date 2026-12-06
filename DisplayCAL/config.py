@@ -1948,7 +1948,7 @@ DEFAULTS = {
     "report.pack_js": 1,
     "settings.changed": 0,
     "show_advanced_options": 0,
-    "show_donation_message": 1,
+    "show_donation_message": 0,
     "size.info.w": 512,
     "size.info.h": 384,
     "size.lut3dframe.w": 512,

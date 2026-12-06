@@ -68,6 +68,7 @@ if sys.platform == "win32":
     import win32api
     import win32con
     import win32event
+    import win32process
     import winerror
     from win32com.shell import shell as win32com_shell
 
@@ -8491,13 +8492,20 @@ BEGIN_DATA
                             and sys.getwindowsversion() >= (6,)
                         ):
                             p = run_as_admin(cmd, args, close_process=False, show=False)
+                            wait_res = win32event.WAIT_TIMEOUT
                             while not self.subprocess_abort:
                                 # Wait for subprocess to exit
-                                self.retcode = win32event.WaitForSingleObject(
+                                wait_res = win32event.WaitForSingleObject(
                                     p["hProcess"], 50
                                 )
-                                if not self.retcode:
+                                if wait_res == win32event.WAIT_OBJECT_0:
                                     break
+                            if wait_res == win32event.WAIT_OBJECT_0:
+                                self.retcode = win32process.GetExitCodeProcess(
+                                    p["hProcess"]
+                                )
+                            else:
+                                self.retcode = -1
                             p["hProcess"].Close()
                             return self.retcode == 0
                         self.subprocess = sp.Popen(
@@ -11562,7 +11570,7 @@ BEGIN_DATA
                     break
             if not result and self.errors:
                 result = Error("".join(self.errors).strip())
-            else:
+            elif result:
                 result = profile_path
         # DO NOT call wrapup() here, it'll remove the profile in the temp
         # directory before dispwin can get a hold of it when running with UAC

@@ -2923,19 +2923,30 @@ class ProfileLoader:
         has_display_changed = False
         ts = time.time()
         key_name = r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Configuration"
-        try:
-            key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_name)
-            numsubkeys, numvalues, mtime = winreg.QueryInfoKey(key)
-        except OSError as exception:
-            # Windows XP or Win10 >= 1903 if not running elevated
-            if exception.args[0] != errno.ENOENT or sys.getwindowsversion() >= (6,):
-                warnings.warn(
-                    rf"Registry access failed: {exception}: HKLM\{key_name}",
-                    Warning,
-                    stacklevel=2,
-                )
-            key = None
-            numsubkeys = 0
+        # On Windows 10 >= 1903 (build 18362), GraphicsDrivers\Configuration
+        # requires elevation; skip directly to the Win32 API fallback when not
+        # running elevated to avoid repeated WinError 5 warnings.
+        winver = sys.getwindowsversion()
+        use_reg = is_superuser() or (
+            winver[:2] < (10, 0) or (winver[:2] == (10, 0) and winver.build < 18362)
+        )
+        key = None
+        numsubkeys = 0
+        if use_reg:
+            try:
+                key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_name)
+                numsubkeys, numvalues, mtime = winreg.QueryInfoKey(key)
+            except OSError as exception:
+                # Windows XP or Win10 >= 1903 if not running elevated
+                if exception.args[0] != errno.ENOENT or winver >= (6,):
+                    warnings.warn(
+                        rf"Registry access failed: {exception}: HKLM\{key_name}",
+                        Warning,
+                        stacklevel=2,
+                    )
+                key = None
+                numsubkeys = 0
+        if key is None:
             # get_active_display_devices takes around 3-10ms in contrast to
             # querying registry which takes 1-3ms
             if (
