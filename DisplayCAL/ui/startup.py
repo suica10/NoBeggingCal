@@ -42,6 +42,7 @@ from qtpy.QtWidgets import QApplication, QSplashScreen
 
 from DisplayCAL import audio, colormath, config
 from DisplayCAL import localization as lang
+from DisplayCAL.argyll_instruments import should_enumerate_ports_on_startup
 from DisplayCAL.config import getcfg, hascfg
 from DisplayCAL.meta import VERSION_STRING
 from DisplayCAL.options import FORCE_SKIP_INITIAL_INSTRUMENT_DETECTION
@@ -123,18 +124,17 @@ def welcome_message() -> str:
 def should_enumerate_ports() -> bool:
     """Return whether instrument (comport) enumeration should run.
 
-    Mirrors the ``enumerate_ports`` kwarg ``StartupFrame.startup`` passes to
-    ``enumerate_displays_and_ports``: skipped only when explicitly forced off,
-    otherwise run whenever auto-enumeration is configured or the instrument
-    list is empty or ambiguous (more than one candidate).
+    Runs a full port scan only when no previous instrument is recorded or the
+    previously used instrument is no longer connected.
 
     Returns:
         bool: True if port enumeration should run.
     """
-    if FORCE_SKIP_INITIAL_INSTRUMENT_DETECTION:
-        return False
-    inst_count = len(getcfg("instruments"))
-    return bool(getcfg("enumerate_ports.auto") or not inst_count or inst_count > 1)
+    return should_enumerate_ports_on_startup(
+        getcfg("instruments"),
+        config.get_instrument_name(),
+        FORCE_SKIP_INITIAL_INSTRUMENT_DETECTION,
+    )
 
 
 def load_anim_frames() -> list[QPixmap]:
@@ -327,6 +327,11 @@ class _SplashAnimator(QObject):
             len(self._zoom_scales) + len(self._anim_frames) + len(self._version_frames)
         )
         self._on_finished: Callable[[], None] | None = None
+        self._stopped = False
+
+    def stop(self) -> None:
+        """Stop any further animation frames."""
+        self._stopped = True
 
     def start(self, on_finished: Callable[[], None]) -> None:
         """Start playback, calling ``on_finished`` once all frames are shown.
@@ -337,12 +342,15 @@ class _SplashAnimator(QObject):
                 animate, e.g. the splash asset is missing).
         """
         self._on_finished = on_finished
+        self._stopped = False
         if self._base.isNull() or self._total == 0:
             on_finished()
             return
         self._advance()
 
     def _advance(self) -> None:
+        if self._stopped:
+            return
         self._render_frame(self._frame)
         self._frame += 1
         if self._frame >= self._total:
@@ -427,8 +435,8 @@ class StartupController(QObject):
     #: ``wx.CallLater(20000, self.worker.abort_subprocess)``).
     _timeout_ms = 20000
 
-    #: Extra time to hold the splash up once animation + enumeration finish.
-    _hold_ms = 1000
+    #: Extra time to hold the splash up once enumeration finishes.
+    _hold_ms = 0
 
     def __init__(
         self,
@@ -466,6 +474,7 @@ class StartupController(QObject):
         self._enum_done = False
         self._enum_error: Exception | None = None
         self._anim_done = False
+        self._finished = False
         self._timeout_timer = QTimer(self)
         self._timeout_timer.setSingleShot(True)
         self._timeout_timer.timeout.connect(self.worker.abort_subprocess)
@@ -508,13 +517,18 @@ class StartupController(QObject):
         self._maybe_finish()
 
     def _maybe_finish(self) -> None:
-        if not (self._enum_done and self._anim_done):
+        if self._finished or not self._enum_done:
             return
+        self._finished = True
+        self._animator.stop()
         if self._enum_error is not None:
             traceback.print_exception(
                 type(self._enum_error), self._enum_error, self._enum_error.__traceback__
             )
-        QTimer.singleShot(self._hold_ms, lambda: self._on_ready(self.worker))
+        if self._hold_ms > 0:
+            QTimer.singleShot(self._hold_ms, lambda: self._on_ready(self.worker))
+        else:
+            self._on_ready(self.worker)
 
 
 def main() -> int:

@@ -96,7 +96,11 @@ from DisplayCAL.argyll_cgats import (
     ti3_to_ti1,
     verify_ti1_rgb_xyz,
 )
-from DisplayCAL.argyll_instruments import get_canonical_instrument_name, instruments
+from DisplayCAL.argyll_instruments import (
+    get_canonical_instrument_name,
+    instruments,
+    should_enumerate_ports_on_startup,
+)
 from DisplayCAL.argyll_names import VIEWCONDS
 from DisplayCAL.cgats import (
     CGATS,
@@ -21082,9 +21086,12 @@ class StartupFrame(start_cls):
             self.startup_sound.volume = 0.8
             self.startup_sound.safe_play()
 
+        self._worker_started = False
+        self._worker_done = False
+        self._anim_timer = None
         # We need to use CallLater instead of CallAfter otherwise dialogs
         # will not show while the main frame is not yet initialized
-        wx.CallLater(1, self.startup)
+        self._anim_timer = wx.CallLater(1, self.startup)
         self.ShowModal() if isinstance(self, wx.Dialog) else self.Show()
 
     def gamma_correct_image(
@@ -21318,7 +21325,26 @@ class StartupFrame(start_cls):
         self.worker.wrapup(False)
 
     def startup(self) -> None:
-        """Start the splash screen animation."""
+        """Start enumeration immediately and animate the splash concurrently."""
+        if not self or self._worker_done:
+            return
+        if not self._worker_started:
+            self._worker_started = True
+            # Give 20 seconds for display & instrument enumeration to run.
+            # This should be plenty and will kill the subprocess in case it hangs.
+            self.timeout = wx.CallLater(20000, self.worker.abort_subprocess)
+            delayedresult.startWorker(
+                self.setup_frame,
+                self.worker.enumerate_displays_and_ports,
+                wkwargs={
+                    "enumerate_ports": should_enumerate_ports_on_startup(
+                        getcfg("instruments"),
+                        config.get_instrument_name(),
+                        FORCE_SKIP_INITIAL_INSTRUMENT_DETECTION,
+                    ),
+                    "silent": True,
+                },
+            )
         if sys.platform not in ("darwin", "win32"):
             # Drawing of window shadow can be prevented under some desktop
             # environments that would normally try to draw a shadow by never
@@ -21333,7 +21359,7 @@ class StartupFrame(start_cls):
             if sys.platform not in ("darwin", "win32"):
                 self.Refresh()
                 self.Update()
-            wx.CallLater(1, self.startup)
+            self._anim_timer = wx.CallLater(1, self.startup)
             return
         if (
             self.frame
@@ -21348,47 +21374,23 @@ class StartupFrame(start_cls):
             self.Refresh()
             self.Update()
             if self.frame < len(self.zoom_scales):
-                wx.CallLater(1, self.startup)
+                self._anim_timer = wx.CallLater(1, self.startup)
             else:
-                wx.CallLater(int(1000 / 30.0), self.startup)
+                self._anim_timer = wx.CallLater(int(1000 / 30.0), self.startup)
             return
-        # Give 20 seconds for display & instrument enumeration to run.
-        # This should be plenty and will kill the subprocess in case it hangs.
-        self.timeout = wx.CallLater(20000, self.worker.abort_subprocess)
-        inst_count = len(getcfg("instruments"))
-        delayedresult.startWorker(
-            self.setup_frame,
-            self.worker.enumerate_displays_and_ports,
-            wkwargs={
-                "enumerate_ports": not FORCE_SKIP_INITIAL_INSTRUMENT_DETECTION
-                and (
-                    getcfg("enumerate_ports.auto")
-                    # Always detect instruments when
-                    # there were several instruments
-                    # the last time the app was used.
-                    # This is actually required under
-                    # Win10 1903 or newer because
-                    # ordering is not guaranteed
-                    # consistent between reboots even
-                    # if the connected instruments are
-                    # the same.
-                    # For consistency's sake, do it under
-                    # all platforms.
-                    or not inst_count
-                    or inst_count > 1
-                ),
-                "silent": True,
-            },
-        )
 
     def setup_frame(self, result: delayedresult.DelayedResult) -> None:
-        """Set up the main frame after the splash screen.
+        """Set up the main frame as soon as enumeration completes.
 
         Args:
             result (delayedresult.DelayedResult): The result of the worker
                 enumeration.
         """
-        if self.timeout.IsRunning():
+        self._worker_done = True
+        if self._anim_timer and self._anim_timer.IsRunning():
+            self._anim_timer.Stop()
+        self._anim_timer = None
+        if self.timeout and self.timeout.IsRunning():
             self.timeout.Stop()
         self.timeout = None
         try:
@@ -21406,20 +21408,11 @@ class StartupFrame(start_cls):
         self.setup_frame_finish(app)
 
     def setup_frame_finish(self, app: wx.App) -> None:
-        """Finish setting up the main frame after the splash screen.
+        """Show the main frame immediately without waiting for splash fade-out.
 
         Args:
             app (wx.App): The wx application instance.
         """
-        if self.IsShown() and self._alpha > 0:
-            self._alpha -= 15
-            self._alpha = max(self._alpha, 0)
-            self.SetTransparent(self._alpha)
-            if sys.platform not in ("darwin", "win32"):
-                self.Refresh()
-                self.Update()
-            wx.CallLater(1, self.setup_frame_finish, app)
-            return
         app.SetTopWindow(app.frame)
         app.frame.listen()
         app.frame.Show()

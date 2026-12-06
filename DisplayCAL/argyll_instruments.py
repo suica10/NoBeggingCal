@@ -6,7 +6,11 @@ and mapping instrument names to canonical forms.
 
 from __future__ import annotations
 
+import ctypes
+import glob
+import os
 import re
+import sys
 
 from DisplayCAL.util_str import strtr
 
@@ -525,3 +529,143 @@ def remove_vendor_names(txt: str) -> str:
             txt = re.sub(re.compile(re.escape(vendor) + r"\s*", re.I), "", txt)
             txt = txt.strip()
     return txt
+
+
+def _get_usb_ids_for_instrument(instrument_name: str) -> list[tuple[int, int]]:
+    """Return ``(vid, pid)`` pairs known for ``instrument_name``."""
+    canonical = get_canonical_instrument_name(instrument_name)
+    usb_ids: list[tuple[int, int]] = []
+    entry = instruments.get(instrument_name) or instruments.get(canonical)
+    if entry and entry.get("usb_ids"):
+        for usb in entry["usb_ids"]:
+            usb_ids.append((usb["vid"], usb["pid"]))
+        return usb_ids
+    for key, info in instruments.items():
+        if get_canonical_instrument_name(key) == canonical and info.get("usb_ids"):
+            for usb in info["usb_ids"]:
+                usb_ids.append((usb["vid"], usb["pid"]))
+    return usb_ids
+
+
+def _is_usb_device_present_win32(usb_ids: list[tuple[int, int]]) -> bool:
+    """Fast check via cfgmgr32 whether any ``(vid, pid)`` is currently present."""
+    cfgmgr32 = ctypes.windll.cfgmgr32
+    cfgmgr32.CM_Get_Device_ID_List_SizeW.argtypes = [
+        ctypes.POINTER(ctypes.c_ulong),
+        ctypes.c_wchar_p,
+        ctypes.c_ulong,
+    ]
+    cfgmgr32.CM_Get_Device_ID_List_SizeW.restype = ctypes.c_ulong
+    cfgmgr32.CM_Get_Device_ID_ListW.argtypes = [
+        ctypes.c_wchar_p,
+        ctypes.c_wchar_p,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+    ]
+    cfgmgr32.CM_Get_Device_ID_ListW.restype = ctypes.c_ulong
+
+    cm_getidlist_filter_present = 0x00000100
+    buf_len = ctypes.c_ulong(0)
+    cr = cfgmgr32.CM_Get_Device_ID_List_SizeW(
+        ctypes.byref(buf_len), None, cm_getidlist_filter_present
+    )
+    if cr != 0 or buf_len.value == 0:
+        return False
+    buf = ctypes.create_unicode_buffer(buf_len.value)
+    cr = cfgmgr32.CM_Get_Device_ID_ListW(
+        None, buf, buf_len.value, cm_getidlist_filter_present
+    )
+    if cr != 0:
+        return False
+    raw = ctypes.wstring_at(buf, buf_len.value).upper()
+    return any(f"VID_{vid:04X}&PID_{pid:04X}" in raw for vid, pid in usb_ids)
+
+
+def _is_comport_present_win32(port_name: str) -> bool:
+    """Check whether a Windows COM port currently exists in the registry."""
+    import winreg
+
+    target = port_name.upper()
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DEVICEMAP\SERIALCOMM"
+        ) as key:
+            idx = 0
+            while True:
+                try:
+                    _name, value, _vtype = winreg.EnumValue(key, idx)
+                except OSError:
+                    break
+                if isinstance(value, str) and value.upper() == target:
+                    return True
+                idx += 1
+    except OSError:
+        return False
+    return False
+
+
+def _is_usb_device_present_linux(usb_ids: list[tuple[int, int]]) -> bool:
+    """Check sysfs whether any ``(vid, pid)`` USB device is currently present."""
+    targets = set(usb_ids)
+    for dev_dir in glob.glob("/sys/bus/usb/devices/*"):
+        vid_path = os.path.join(dev_dir, "idVendor")
+        pid_path = os.path.join(dev_dir, "idProduct")
+        if not (os.path.isfile(vid_path) and os.path.isfile(pid_path)):
+            continue
+        try:
+            with open(vid_path, encoding="ascii") as vf, open(
+                pid_path, encoding="ascii"
+            ) as pf:
+                vid = int(vf.read().strip(), 16)
+                pid = int(pf.read().strip(), 16)
+        except (OSError, ValueError):
+            continue
+        if (vid, pid) in targets:
+            return True
+    return False
+
+
+def is_instrument_present(instrument_name: str) -> bool:
+    """Return True if ``instrument_name`` appears to be connected right now.
+
+    Uses lightweight OS queries (``cfgmgr32`` / ``SERIALCOMM`` on Windows,
+    ``sysfs`` on Linux) so startup can skip a slow full Argyll port scan when
+    the previously used device is still connected. Returns False if presence
+    cannot be confirmed (causing a safe fallback to full port enumeration).
+    """
+    if not instrument_name or not instrument_name.strip():
+        return False
+    canonical = get_canonical_instrument_name(instrument_name)
+    try:
+        if sys.platform == "win32" and re.match(r"^COM\d+$", canonical, re.IGNORECASE):
+            return _is_comport_present_win32(canonical)
+        if sys.platform != "win32" and canonical.startswith("/dev/"):
+            return os.path.exists(canonical)
+        usb_ids = _get_usb_ids_for_instrument(instrument_name)
+        if not usb_ids:
+            return False
+        if sys.platform == "win32":
+            return _is_usb_device_present_win32(usb_ids)
+        if sys.platform.startswith("linux"):
+            return _is_usb_device_present_linux(usb_ids)
+    except Exception:  # noqa: BLE001
+        return False
+    return False
+
+
+def should_enumerate_ports_on_startup(
+    cfg_instruments: list[str] | tuple[str, ...],
+    last_instrument: str,
+    force_skip: bool = False,
+) -> bool:
+    """Return True if a full Argyll port scan should run at startup.
+
+    Skips the slow full port scan when the device used on the previous launch
+    is still present; performs a full scan only if no previous device is
+    recorded or the previous device is no longer connected.
+    """
+    if force_skip:
+        return False
+    if not cfg_instruments or not last_instrument:
+        return True
+    return not is_instrument_present(last_instrument)
