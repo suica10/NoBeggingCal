@@ -3646,6 +3646,11 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         )
         self.Bind(
             wx.EVT_BUTTON,
+            self.rename_calibration_handler,
+            id=self.rename_calibration_btn.GetId(),
+        )
+        self.Bind(
+            wx.EVT_BUTTON,
             self.delete_calibration_handler,
             id=self.delete_calibration_btn.GetId(),
         )
@@ -4509,6 +4514,7 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         self.calibration_file_ctrl.SetStringSelection(lang.getstr("settings.new"))
         self.calibration_file_ctrl.SetToolTip(None)
         self.create_session_archive_btn.Disable()
+        self.rename_calibration_btn.Disable()
         self.delete_calibration_btn.Disable()
         self.install_profile_btn.Disable()
         do_update_controls = self.calibration_update_cb.GetValue()
@@ -5379,6 +5385,7 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
             profile_exists,
         ) = self.update_calibration_file_ctrl(silent)
         self.create_session_archive_btn.Enable(bool(cal) and cal not in self.presets)
+        self.rename_calibration_btn.Enable(bool(cal) and cal not in self.presets)
         self.delete_calibration_btn.Enable(bool(cal) and cal not in self.presets)
         is_profile_ = is_profile(include_display_profile=True)
         self.profile_info_btn.Enable(is_profile_)
@@ -20318,6 +20325,54 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
                 )
                 return None
         return ti3_lines
+
+    def rename_calibration_handler(self, event: wx.Event) -> None:
+        """Rename the selected calibration/profile file and its sibling files.
+
+        Args:
+            event (wx.Event): The event object.
+        """
+        cal = getcfg("calibration.file", False)
+        if not cal or cal in self.presets or not os.path.exists(cal):
+            return
+        old_stem = os.path.splitext(os.path.basename(cal))[0]
+        dlg = wx.TextEntryDialog(
+            self,
+            lang.getstr("profile.rename.prompt"),
+            lang.getstr("profile.rename"),
+            value=old_stem,
+        )
+        dlg.Center(wx.BOTH)
+        res = dlg.ShowModal()
+        new_stem = dlg.GetValue().strip()
+        dlg.Destroy()
+        if res != wx.ID_OK or not new_stem or new_stem == old_stem:
+            return
+        try:
+            new_cal = calibration_file.rename_calibration_files(cal, new_stem)
+        except Exception as exception:
+            InfoDialog(
+                self,
+                msg=str(exception),
+                ok=lang.getstr("ok"),
+                bitmap=get_icon(32, "dialog-error"),
+            )
+            return
+        with contextlib.suppress(ValueError):
+            idx = index_fallback_ignorecase(self.recent_cals, cal)
+            self.recent_cals[idx] = new_cal
+            self.calibration_file_ctrl.SetString(
+                idx, lang.getstr(os.path.basename(new_cal))
+            )
+        setcfg("calibration.file", new_cal)
+        if getcfg("3dlut.output.profile") == cal:
+            setcfg("3dlut.output.profile", new_cal)
+        if getcfg("measurement_report.output_profile") == cal:
+            setcfg("measurement_report.output_profile", new_cal)
+        recent_cals = self.get_unpreseted_recent_calibrations()
+        setcfg("recent_cals", os.pathsep.join(recent_cals))
+        writecfg()
+        self.update_controls(False)
 
     def delete_calibration_handler(self, event: wx.Event) -> None:
         """Delete calibration file and related files.

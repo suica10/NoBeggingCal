@@ -2001,6 +2001,10 @@
   低品質の PCS からデバイスへのテーブル
 "profile.quality.b2a.low.info": |-
   デバイスリンクまたは 3D LUT を作成するために、逆方向のデバイスから PCS への色域マッピングのみに使用する場合は、このオプションを選択してください
+"profile.rename": |-
+  プロファイル名を変更...
+"profile.rename.prompt": |-
+  新しいプロファイル名を入力してください:
 "profile.required_tags_missing": |-
   プロファイルに必要なタグが不足しています: %s
 "profile.self_check": |-

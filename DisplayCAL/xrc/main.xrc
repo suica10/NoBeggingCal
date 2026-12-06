@@ -72,6 +72,19 @@
                     <border>8</border>
                   </object>
                   <object class="sizeritem">
+                    <object class="wxBitmapButton" name="rename_calibration_btn">
+                      <bitmap>../theme/icons/16x16/document-save-as-inverted.png</bitmap>
+                      <bg>#0e59a9</bg>
+                      <tooltip>profile.rename</tooltip>
+                      <style>wxNO_BORDER</style>
+                      <XRCED>
+                        <events>EVT_BUTTON</events>
+                      </XRCED>
+                    </object>
+                    <flag>wxRIGHT|wxALIGN_CENTRE_VERTICAL</flag>
+                    <border>8</border>
+                  </object>
+                  <object class="sizeritem">
                     <object class="wxBitmapButton" name="delete_calibration_btn">
                       <bitmap>../theme/icons/16x16/edit-delete-inverted.png</bitmap>
                       <bg>#0e59a9</bg>

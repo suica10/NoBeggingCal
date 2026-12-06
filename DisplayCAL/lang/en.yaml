@@ -2001,6 +2001,10 @@
   Low quality PCS-to-device tables
 "profile.quality.b2a.low.info": |-
   Choose this option if the profile is only going to be used with inverse device-to-PCS gamut mapping to create a device link or 3D LUT
+"profile.rename": |-
+  Rename profile...
+"profile.rename.prompt": |-
+  Enter a new name for the profile:
 "profile.required_tags_missing": |-
   The profile is missing required tags: %s
 "profile.self_check": |-

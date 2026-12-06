@@ -1362,6 +1362,94 @@ def import_session_archive(
     return os.path.join(getcfg("profile.save_path"), basename, basename + found_ext)
 
 
+def rename_calibration_files(cal: str, new_stem: str) -> str:
+    """Rename a calibration/profile file and its matching sibling files.
+
+    If ``cal`` lives inside a dedicated folder whose name matches the old file
+    stem (the standard ``storage/<name>/<name>.icm`` layout), that folder is
+    renamed as well. For ICC/ICM profiles, the internal ``desc`` tag is updated
+    to match ``new_stem`` when possible.
+
+    Args:
+        cal (str): Existing full path to the calibration/profile file.
+        new_stem (str): New base filename without extension.
+
+    Returns:
+        str: The new full path to the renamed calibration/profile file.
+
+    Raises:
+        ValueError: If ``new_stem`` is empty, unchanged, or contains illegal
+            filename characters.
+        FileExistsError: If the target file or folder already exists.
+        OSError: If renaming fails on the filesystem.
+    """
+    new_stem = new_stem.strip()
+    if not new_stem:
+        raise ValueError("New profile name must not be empty.")
+    invalid_chars = set('\\/:*?"<>|')
+    if any(ch in invalid_chars or ord(ch) < 32 for ch in new_stem):
+        raise ValueError(
+            'Profile name cannot contain any of the characters: \\ / : * ? " < > |'
+        )
+
+    caldir = os.path.dirname(cal)
+    old_basename = os.path.basename(cal)
+    old_stem, ext = os.path.splitext(old_basename)
+    if new_stem == old_stem:
+        return cal
+
+    dircontents = os.listdir(caldir)
+    rename_pairs: list[tuple[str, str]] = []
+    for entry in dircontents:
+        if entry == old_basename:
+            new_entry = new_stem + ext
+        elif entry.startswith(old_stem) and (
+            len(entry) > len(old_stem) and entry[len(old_stem)] in (".", "_", " ")
+        ):
+            new_entry = new_stem + entry[len(old_stem) :]
+        else:
+            continue
+        src = os.path.join(caldir, entry)
+        dst = os.path.join(caldir, new_entry)
+        if os.path.exists(dst) and os.path.normcase(src) != os.path.normcase(dst):
+            raise FileExistsError(dst)
+        rename_pairs.append((src, dst))
+
+    rename_dir = os.path.basename(caldir) == old_stem
+    parent_dir = os.path.dirname(caldir)
+    new_dir = os.path.join(parent_dir, new_stem) if rename_dir else caldir
+    if (
+        rename_dir
+        and os.path.exists(new_dir)
+        and os.path.normcase(caldir) != os.path.normcase(new_dir)
+    ):
+        raise FileExistsError(new_dir)
+
+    renamed: list[tuple[str, str]] = []
+    try:
+        for src, dst in rename_pairs:
+            os.rename(src, dst)
+            renamed.append((src, dst))
+        if rename_dir:
+            os.rename(caldir, new_dir)
+    except OSError:
+        for src, dst in reversed(renamed):
+            with contextlib.suppress(OSError):
+                os.rename(dst, src)
+        raise
+
+    new_cal = os.path.join(new_dir, new_stem + ext)
+    if ext.lower() in ICCPROFILE_FILE_EXTENSIONS and os.path.isfile(new_cal):
+        try:
+            profile = ICCProfile(new_cal)
+            profile.setDescription(new_stem)
+            profile.calculate_id()
+            profile.write(new_cal)
+        except Exception:  # noqa: BLE001
+            pass
+    return new_cal
+
+
 __all__ = [
     "COMPRESSED_FILE_EXTENSIONS",
     "ICCPROFILE_FILE_EXTENSIONS",
@@ -1386,6 +1474,7 @@ __all__ = [
     "parse_calibration_file",
     "parse_legacy_cal",
     "related_files_for",
+    "rename_calibration_files",
     "resolve_calibration_selection",
     "restore_defaults",
     "session_archive_filenames",

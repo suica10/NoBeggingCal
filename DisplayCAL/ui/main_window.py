@@ -3366,6 +3366,11 @@ class MainWindow(BaseWindow):
         )
         bar_row.addWidget(self.create_session_archive_btn)
 
+        self.rename_calibration_btn = self._header_tool_button(
+            "document-save-as", "profile.rename", self.rename_calibration_handler
+        )
+        bar_row.addWidget(self.rename_calibration_btn)
+
         self.delete_calibration_btn = self._header_tool_button(
             "edit-delete", "delete", self.delete_calibration_handler
         )
@@ -10332,6 +10337,7 @@ class MainWindow(BaseWindow):
 
         has_cal = bool(selection.cal) and selection.cal not in self.presets
         self.create_session_archive_btn.setEnabled(has_cal)
+        self.rename_calibration_btn.setEnabled(has_cal)
         self.delete_calibration_btn.setEnabled(has_cal)
         has_profile = bool(selection.profile_path) and selection.profile_exists
         self.profile_info_btn.setEnabled(has_profile)
@@ -10729,6 +10735,43 @@ class MainWindow(BaseWindow):
                 str(result) if isinstance(result, Exception) else lang.getstr("error")
             )
             message_box.critical(self, self.windowTitle(), message)
+
+    def rename_calibration_handler(self) -> None:
+        """Rename the current calibration/profile and its sibling files."""
+        from qtpy.QtWidgets import QInputDialog
+
+        cal = getcfg("calibration.file", False)
+        if not cal or cal in self.presets or not os.path.exists(cal):
+            return
+        old_stem = os.path.splitext(os.path.basename(cal))[0]
+        new_stem, ok = QInputDialog.getText(
+            self,
+            lang.getstr("profile.rename"),
+            lang.getstr("profile.rename.prompt"),
+            text=old_stem,
+        )
+        new_stem = new_stem.strip()
+        if not ok or not new_stem or new_stem == old_stem:
+            return
+        try:
+            new_cal = calibration_file.rename_calibration_files(cal, new_stem)
+        except Exception as exception:  # noqa: BLE001
+            message_box.critical(self, self.windowTitle(), str(exception))
+            return
+        with contextlib.suppress(ValueError):
+            idx = calibration_file.index_fallback_ignorecase(self.recent_cals, cal)
+            self.recent_cals[idx] = new_cal
+        setcfg("calibration.file", new_cal)
+        if getcfg("3dlut.output.profile") == cal:
+            setcfg("3dlut.output.profile", new_cal)
+        if getcfg("measurement_report.output_profile") == cal:
+            setcfg("measurement_report.output_profile", new_cal)
+        recent_cals = calibration_file.get_unpreseted_recent_calibrations(
+            self.recent_cals, self.presets
+        )
+        setcfg("recent_cals", os.pathsep.join(recent_cals))
+        writecfg()
+        self.update_controls()
 
     def delete_calibration_handler(self) -> None:
         """Delete the current calibration/profile and its related files.
