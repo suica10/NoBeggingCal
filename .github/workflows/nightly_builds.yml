@@ -97,6 +97,21 @@ jobs:
           python DisplayCAL\freeze.py
           $build_folder = Get-ChildItem dist\py2exe.*
 
+      - name: Bundle patched ArgyllCMS 3.5.1 (x64 only)
+        if: matrix.architecture == 'x64'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v3.5.1-nbc.1 --repo suica10/ArgyllCMS --pattern "*win64*.zip" --dir "$env:TEMP\argyll-dl"
+          $zip = Get-ChildItem "$env:TEMP\argyll-dl\*.zip" | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath "$env:TEMP\argyll-ex" -Force
+          $version = Get-Content DisplayCAL\VERSION
+          $dest = "dist\py2exe.win-amd64-py3.11\DisplayCAL-$version\ArgyllCMS"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item "$env:TEMP\argyll-ex\Argyll_V3.5.1\*" $dest -Recurse -Force
+          "Patched ArgyllCMS build (Spyder 2024 fix). License: AGPL-3.0, see License.txt in this folder. Corresponding source: https://github.com/suica10/ArgyllCMS (release v3.5.1-nbc.1)" | Set-Content "$dest\SOURCE.txt"
+          Get-ChildItem "$dest\bin\dispcal.exe", "$dest\bin\dispread.exe" | Select-Object Name, Length
+
       - name: Create INNO script
         run: |
           python native_build.py inno

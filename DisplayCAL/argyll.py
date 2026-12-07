@@ -481,10 +481,21 @@ def validate_search_paths(paths: None | list[str] = None) -> list[str]:
     cfg_argyll_dir = getcfg("argyll.dir")
     if not paths:
         paths = get_path_from_env()
+        insert_at = 0
         if argyll_dir := (cfg_argyll_dir or "").rstrip(os.path.sep):
             with contextlib.suppress(ValueError):
                 paths.remove(argyll_dir)
             paths = [argyll_dir, *paths]
+            insert_at = 1
+        # Bundled ArgyllCMS (NoBeggingCal Windows installer ships a patched
+        # ArgyllCMS next to the executable): an explicitly configured
+        # argyll.dir still wins, the bundle beats a random PATH entry.
+        if getattr(sys, "frozen", False):
+            bundled = os.path.join(
+                os.path.dirname(sys.executable), "ArgyllCMS", "bin"
+            )
+            if os.path.isdir(bundled) and bundled not in paths:
+                paths.insert(insert_at, bundled)
     return paths
 
 
