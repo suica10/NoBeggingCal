@@ -108,10 +108,17 @@ try:
 except ImportError:  # pragma: no cover - optional native helper
     real_display_size_mm = None
 
-try:
-    from DisplayCAL.chromecast_pattern_generator import ChromeCastPatternGenerator
-except ImportError:  # pragma: no cover - optional dependency
-    ChromeCastPatternGenerator = None
+
+def _is_chromecast_patterngenerator(patterngenerator: object) -> bool:
+    """Return True if patterngenerator is a ChromeCastPatternGenerator instance."""
+    if patterngenerator is None:
+        return False
+    mod = sys.modules.get("DisplayCAL.chromecast_pattern_generator")
+    if mod is None:
+        return False
+    cls = getattr(mod, "ChromeCastPatternGenerator", None)
+    return cls is not None and isinstance(patterngenerator, cls)
+
 
 #: Colour attribute names in spin-box order (RGB then HSV).
 COLOUR_ATTRIBUTES = ("r", "g", "b", "h", "s", "v")
@@ -1447,11 +1454,7 @@ class VisualWhitepointEditorWindow(BaseWindow):
         # connection); Prisma/Resolve/Web stay connected for reuse, mirroring
         # wx's ``Bind(wx.EVT_CLOSE, self.patterngenerator_disconnect)``, which
         # is likewise only wired up for ``ChromeCastPatternGenerator``.
-        if (
-            self._patterngenerator is not None
-            and ChromeCastPatternGenerator is not None
-            and isinstance(self._patterngenerator, ChromeCastPatternGenerator)
-        ):
+        if _is_chromecast_patterngenerator(self._patterngenerator):
             try:
                 self._patterngenerator.disconnect_client()
             except Exception as exception:  # noqa: BLE001 (best-effort cleanup)

@@ -26,9 +26,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from DisplayCAL.config import getcfg, setcfg
-from DisplayCAL.meta import VERSION_STRING, VERSION_TUPLE
-from DisplayCAL.util_list import intlist
+from DisplayCAL.config import getcfg
 
 if TYPE_CHECKING:
     from DisplayCAL.worker import Worker
@@ -86,5 +84,5 @@ def resolve_instrument_setup_needs(
 
 
 def should_show_donation_message() -> bool:
-    """Port of ``check_donation``'s config-mutating gate, minus showing the dialog."""
-    return bool(getcfg("show_donation_message"))
+    """Return False: donation prompts are permanently disabled in NoBeggingCal."""
+    return False

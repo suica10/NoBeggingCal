@@ -537,13 +537,11 @@ def _get_usb_ids_for_instrument(instrument_name: str) -> list[tuple[int, int]]:
     usb_ids: list[tuple[int, int]] = []
     entry = instruments.get(instrument_name) or instruments.get(canonical)
     if entry and entry.get("usb_ids"):
-        for usb in entry["usb_ids"]:
-            usb_ids.append((usb["vid"], usb["pid"]))
+        usb_ids.extend((usb["vid"], usb["pid"]) for usb in entry["usb_ids"])
         return usb_ids
     for key, info in instruments.items():
         if get_canonical_instrument_name(key) == canonical and info.get("usb_ids"):
-            for usb in info["usb_ids"]:
-                usb_ids.append((usb["vid"], usb["pid"]))
+            usb_ids.extend((usb["vid"], usb["pid"]) for usb in info["usb_ids"])
     return usb_ids
 
 
@@ -613,9 +611,10 @@ def _is_usb_device_present_linux(usb_ids: list[tuple[int, int]]) -> bool:
         if not (os.path.isfile(vid_path) and os.path.isfile(pid_path)):
             continue
         try:
-            with open(vid_path, encoding="ascii") as vf, open(
-                pid_path, encoding="ascii"
-            ) as pf:
+            with (
+                open(vid_path, encoding="ascii") as vf,
+                open(pid_path, encoding="ascii") as pf,
+            ):
                 vid = int(vf.read().strip(), 16)
                 pid = int(pf.read().strip(), 16)
         except (OSError, ValueError):

@@ -99,10 +99,17 @@ def test_should_enumerate_ports_skips_when_forced_off(monkeypatch):
     assert not startup.should_enumerate_ports()
 
 
-def test_should_enumerate_ports_respects_single_known_instrument():
+def test_should_enumerate_ports_respects_single_known_instrument(monkeypatch):
+    from DisplayCAL import argyll_instruments, config
+
     setcfg("instruments", ["Known Meter"])
     setcfg("enumerate_ports.auto", 0)
+    monkeypatch.setattr(config, "get_instrument_name", lambda: "Known Meter")
+    monkeypatch.setattr(argyll_instruments, "is_instrument_present", lambda name: True)
     assert not startup.should_enumerate_ports()
+
+    monkeypatch.setattr(argyll_instruments, "is_instrument_present", lambda name: False)
+    assert startup.should_enumerate_ports()
 
 
 def test_zoom_scales_ends_at_one():
@@ -278,3 +285,36 @@ def test_quitting_during_the_splash_waits_for_the_enumeration(
         worker._aborted.set()
         controller._thread.wait(5000)
         controller.splash.close()
+
+
+def test_is_chromecast_patterngenerator_lazy_detection(monkeypatch):
+    """_is_chromecast_patterngenerator detects instances without eager import."""
+    import sys
+    import types
+
+    from DisplayCAL import display_cal
+    from DisplayCAL.ui.tools import visual_whitepoint_editor
+
+    monkeypatch.delitem(sys.modules, "DisplayCAL.chromecast_pattern_generator", raising=False)
+    for fn in (
+        display_cal._is_chromecast_patterngenerator,
+        visual_whitepoint_editor._is_chromecast_patterngenerator,
+    ):
+        assert fn(None) is False
+        assert fn(object()) is False
+        assert "DisplayCAL.chromecast_pattern_generator" not in sys.modules
+
+    class FakeChromeCastPatternGenerator:
+        pass
+
+    fake_mod = types.ModuleType("DisplayCAL.chromecast_pattern_generator")
+    fake_mod.ChromeCastPatternGenerator = FakeChromeCastPatternGenerator
+    monkeypatch.setitem(sys.modules, "DisplayCAL.chromecast_pattern_generator", fake_mod)
+
+    instance = FakeChromeCastPatternGenerator()
+    for fn in (
+        display_cal._is_chromecast_patterngenerator,
+        visual_whitepoint_editor._is_chromecast_patterngenerator,
+    ):
+        assert fn(instance) is True
+        assert fn(object()) is False

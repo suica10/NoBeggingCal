@@ -1971,7 +1971,7 @@ DEFAULTS = {
     "skip_scripts": 1,
     "splash.zoom": 0,
     "splash.simple": 0,
-    "startup_sound.enable": 1,
+    "startup_sound.enable": 0,
     "sudo.preserve_environment": 1,
     "synthprofile.black_luminance": 0.0,
     "synthprofile.luminance": 120.0,

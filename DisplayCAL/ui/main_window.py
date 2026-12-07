@@ -2054,17 +2054,6 @@ class MainWindow(BaseWindow):
         """
         options_menu = self.menuBar().addMenu(f"&{lang.getstr('menu.options')}")
 
-        self.startup_sound_action = options_menu.addAction(
-            lang.getstr("startup_sound.enable")
-        )
-        self.startup_sound_action.setCheckable(True)
-        self.startup_sound_action.setChecked(bool(getcfg("startup_sound.enable")))
-        self.startup_sound_action.toggled.connect(
-            lambda checked: setcfg("startup_sound.enable", int(checked))
-        )
-
-        options_menu.addSeparator()
-
         self.enable_3dlut_tab_action = options_menu.addAction(
             lang.getstr("3dlut.tab.enable")
         )

@@ -2946,14 +2946,13 @@ class ProfileLoader:
                     )
                 key = None
                 numsubkeys = 0
-        if key is None:
+        if key is None and (
             # get_active_display_devices takes around 3-10ms in contrast to
             # querying registry which takes 1-3ms
-            if (
-                not self._active_displays
-                or self._active_displays != get_active_display_devices("DeviceKey")
-            ):
-                has_display_changed = True
+            not self._active_displays
+            or self._active_displays != get_active_display_devices("DeviceKey")
+        ):
+            has_display_changed = True
         for i in range(numsubkeys):
             try:
                 subkey_name = winreg.EnumKey(key, i)

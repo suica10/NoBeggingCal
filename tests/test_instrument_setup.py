@@ -100,16 +100,18 @@ class TestResolveInstrumentSetupNeeds:
 
 
 class TestShouldShowDonationMessage:
-    def test_returns_configured_flag(self):
+    def test_always_returns_false(self):
         setcfg("last_launch", VERSION_STRING)
         setcfg("show_donation_message", 0)
         assert isetup.should_show_donation_message() is False
         setcfg("show_donation_message", 1)
-        assert isetup.should_show_donation_message() is True
+        assert isetup.should_show_donation_message() is False
 
-    def test_major_version_bump_resets_flag_and_updates_last_launch(self):
+    def test_major_version_bump_never_enables_donation_message(self):
         old_major = max(VERSION_TUPLE[0] - 1, 0)
-        setcfg("last_launch", f"{old_major}.0.0")
+        old_version = f"{old_major}.0.0"
+        setcfg("last_launch", old_version)
         setcfg("show_donation_message", 0)
-        assert isetup.should_show_donation_message() is True
-        assert getcfg("last_launch") == VERSION_STRING
+        assert isetup.should_show_donation_message() is False
+        assert getcfg("show_donation_message") == 0
+        assert getcfg("last_launch") == old_version

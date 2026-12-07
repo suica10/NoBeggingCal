@@ -40,7 +40,7 @@ from qtpy.QtCore import QCoreApplication, QObject, QRect, Qt, QThread, QTimer, S
 from qtpy.QtGui import QColor, QPainter, QPixmap
 from qtpy.QtWidgets import QApplication, QSplashScreen
 
-from DisplayCAL import audio, colormath, config
+from DisplayCAL import colormath, config
 from DisplayCAL import localization as lang
 from DisplayCAL.argyll_instruments import should_enumerate_ports_on_startup
 from DisplayCAL.config import getcfg, hascfg
@@ -199,22 +199,8 @@ def zoom_scales() -> list[float]:
 
 
 def play_startup_sound() -> None:
-    """Play the startup sound if ``startup_sound.enable`` is set.
-
-    Mirrors ``StartupFrame.__init__``'s startup-sound block verbatim (needs a
-    stereo file).
-    """
-    if not getcfg("startup_sound.enable"):
-        return
-    audio.safe_init()
-    if audio._LIB:  # noqa: SLF001  (module-level state, no public accessor)
-        print(lang.getstr("audio.lib", f"{audio._LIB} {audio._LIB_VERSION}"))  # noqa: SLF001
-    path = config.get_data_path("theme/intro_new.wav")
-    if not path:
-        return
-    sound = audio.Sound(path)
-    sound.volume = 0.8
-    sound.safe_play()
+    """No-op: startup sound is disabled in NoBeggingCal."""
+    return
 
 
 class _EnumerateThread(QThread):
@@ -484,7 +470,6 @@ class StartupController(QObject):
         self.splash.show()
         self.splash.raise_()
         self.splash.activateWindow()
-        play_startup_sound()
         self._timeout_timer.start(self._timeout_ms)
         self._thread = _EnumerateThread(self.worker, should_enumerate_ports(), self)
         self._thread.done.connect(self._on_enum_done)
