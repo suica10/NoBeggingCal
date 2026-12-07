@@ -633,6 +633,13 @@ class QtProfileLoader(profile_loader.ProfileLoader):
         """
         self._call_bridge.requested.emit(func, args, delay_ms)
 
+    def _show_error_dialog(self, exception: Exception) -> None:
+        """Qt override: display an error dialog via ``QMessageBox``.
+
+        See :meth:`DisplayCAL.profile_loader.ProfileLoader._show_error_dialog`.
+        """
+        QMessageBox.critical(None, self.get_title(), str(exception))
+
     def _animate_busy_icon(self) -> None:
         """Qt override: step the tray icon's busy-animation frame.
 

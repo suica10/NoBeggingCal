@@ -8,6 +8,7 @@ import ctypes
 import math
 import os
 import re
+import socket
 import subprocess as sp
 import sys
 import threading
@@ -63,6 +64,8 @@ from DisplayCAL.options import DEBUG, VERBOSE
 from DisplayCAL.util_list import natsort_key_factory
 from DisplayCAL.util_mac import osascript
 from DisplayCAL.util_os import (
+    FileLock,
+    LockingError,
     getenvu,
     is_superuser,
     islink,
@@ -2097,11 +2100,21 @@ class ProfileLoader:
         Returns:
             None | list[str]: A list of errors if any, None otherwise.
         """
+        lock_ctx = self.lock if self._tray_active else contextlib.nullcontext()
+        with lock_ctx:
+            results, errors = self._apply_profiles_locked(index)
+
+        if self._tray_active and event:
+            self.notify(results, errors)
+
+        return errors
+
+    def _apply_profiles_locked(
+        self, index: None | int = None
+    ) -> tuple[list[str], list[str]]:
+        """Execute profile application while caller holds ``self.lock``."""
         from DisplayCAL.util_os import dlopen, which
         from DisplayCAL.worker import Worker, get_argyll_util
-
-        if self._tray_active:
-            self.lock.acquire()
 
         worker = Worker()
 
@@ -2286,12 +2299,7 @@ class ProfileLoader:
                         continue
                     results.append(display)
 
-        if self._tray_active:
-            self.lock.release()
-            if event:
-                self.notify(results, errors)
-
-        return errors
+        return results, errors
 
     def _clobbered_displays(self, worker: Worker, dispwin: str) -> list[int]:
         """Return indices of displays whose VideoLUT looks clobbered (black).
@@ -2655,10 +2663,10 @@ class ProfileLoader:
             run_as_admin(cmd, loader_args)
         except pywintypes.error as exception:
             if exception.args[0] != winerror.ERROR_CANCELLED:
-                show_result_dialog(exception)
+                self._show_error_dialog(exception)
         else:
             self.shutdown()
-            wx.CallLater(50, self.exit)
+            self._post_to_gui_thread_delayed(50, self.exit)
             return True
         return False
 
@@ -3001,20 +3009,21 @@ class ProfileLoader:
             # First run or display conf change, not just resolution
             if not (first_run or dry_run):
                 print(lang.getstr("display_detected"))
-            if not dry_run and getcfg("profile_loader.fix_profile_associations"):
+            if (
+                not dry_run
+                and getcfg("profile_loader.fix_profile_associations")
+                and not self._is_displaycal_running()
+            ):
                 # Work-around long-standing bug in applications
                 # querying the monitor profile not making sure
                 # to use the active display (this affects Windows
                 # itself as well) when only one display is
                 # active in a multi-monitor setup.
+                # Skip while DisplayCAL is running so we do not
+                # re-associate profiles or reload LUTs mid-calibration.
                 if not first_run:
                     self._reset_display_profile_associations()
                 self._set_display_profiles()
-            if not (first_run or dry_run) and self._is_displaycal_running():
-                # Normally calibration loading is disabled while
-                # DisplayCAL is running. Override this when the
-                # display has changed
-                self._manual_restore = getcfg("profile.load_on_login") and 2
         if not dry_run:
             self._has_display_changed = has_display_changed
             self._display_changed_event = False
@@ -3024,8 +3033,6 @@ class ProfileLoader:
         try:
             self._check_display_conf()
         except Exception as exception:
-            if self.lock.locked():
-                self.lock.release()
             self._post_to_gui_thread(self._handle_fatal_error, exception)
 
     def _handle_fatal_error(self, exception: Exception) -> None:
@@ -3052,69 +3059,67 @@ class ProfileLoader:
                     "DisplayConfigurationMonitoringThread: Waiting to acquire lock..."
                 )
             lock_acquired = self.lock.acquire()
-            if lock_acquired:
-                print("DisplayConfigurationMonitoringThread: Acquired lock")
-            # Check if display configuration changed
-            self._check_display_changed(first_run)
-            profile_associations_changed, apply_profiles, idle, result = (
-                self._check_profile_associations(
-                    first_run, idle, previous_hwnds_pids, result, results, errors
+            try:
+                if lock_acquired:
+                    print("DisplayConfigurationMonitoringThread: Acquired lock")
+                # Check if display configuration changed
+                self._check_display_changed(first_run)
+                profile_associations_changed, apply_profiles, idle, result = (
+                    self._check_profile_associations(
+                        first_run, idle, previous_hwnds_pids, result, results, errors
+                    )
                 )
-            )
-            if self._next:
-                # We only arrive here if a change in profile associations was
-                # detected and we exited the loop early
-                if locked:
-                    print("DisplayConfigurationMonitoringThread: Releasing lock")
-                self.lock.release()
-                if locked:
-                    print("DisplayConfigurationMonitoringThread: Released lock")
-                continue
-            previous_hwnds_pids = self._hwnds_pids
-            timestamp = time.time()
-            localtime = list(time.localtime(self._timestamp))
-            localtime[3:6] = 23, 59, 59
-            midnight = time.mktime(tuple(localtime)) + 1
-            if timestamp >= midnight:
-                self.reload_count = 0
-                self._timestamp = timestamp
-            self._handle_profile_updates(
-                first_run,
-                apply_profiles,
-                displaycal_running,
-                results,
-                errors,
-                idle,
-                profile_associations_changed,
-            )
-            if apply_profiles and not idle:
-                self._post_to_gui_thread(self._animate_busy_icon)
-            self.__apply_profiles = apply_profiles
-            first_run = False
-            if profile_associations_changed and not self._has_display_changed:
-                if getattr(self, "profile_associations_dlg", None):
-                    self._post_to_gui_thread(
-                        lambda: (
-                            self.profile_associations_dlg
-                            and self.profile_associations_dlg.update_profiles()
+                if self._next:
+                    # We only arrive here if a change in profile associations was
+                    # detected and we exited the loop early
+                    continue
+                previous_hwnds_pids = self._hwnds_pids
+                timestamp = time.time()
+                localtime = list(time.localtime(self._timestamp))
+                localtime[3:6] = 23, 59, 59
+                midnight = time.mktime(tuple(localtime)) + 1
+                if timestamp >= midnight:
+                    self.reload_count = 0
+                    self._timestamp = timestamp
+                displaycal_running = self._handle_profile_updates(
+                    first_run,
+                    apply_profiles,
+                    displaycal_running,
+                    results,
+                    errors,
+                    idle,
+                    profile_associations_changed,
+                )
+                if apply_profiles and not idle:
+                    self._post_to_gui_thread(self._animate_busy_icon)
+                self.__apply_profiles = apply_profiles
+                first_run = False
+                if profile_associations_changed and not self._has_display_changed:
+                    if getattr(self, "profile_associations_dlg", None):
+                        self._post_to_gui_thread(
+                            lambda: (
+                                self.profile_associations_dlg
+                                and self.profile_associations_dlg.update_profiles()
+                            )
                         )
-                    )
-                if getattr(self, "fix_profile_associations_dlg", None):
-                    self._post_to_gui_thread(
-                        lambda: (
-                            self.fix_profile_associations_dlg
-                            and self.fix_profile_associations_dlg.update()
+                    if getattr(self, "fix_profile_associations_dlg", None):
+                        self._post_to_gui_thread(
+                            lambda: (
+                                self.fix_profile_associations_dlg
+                                and self.fix_profile_associations_dlg.update()
+                            )
                         )
-                    )
-            if result:
-                self._has_display_changed = False
-            self._manual_restore = False
-            self._skip = False
-            if locked:
-                print("DisplayConfigurationMonitoringThread: Releasing lock")
-            self.lock.release()
-            if locked:
-                print("DisplayConfigurationMonitoringThread: Released lock")
+                if result:
+                    self._has_display_changed = False
+                self._manual_restore = False
+                self._skip = False
+            finally:
+                if lock_acquired:
+                    if locked:
+                        print("DisplayConfigurationMonitoringThread: Releasing lock")
+                    self.lock.release()
+                    if locked:
+                        print("DisplayConfigurationMonitoringThread: Released lock")
             if "--oneshot" in sys.argv[1:]:
                 self._post_to_gui_thread(self.exit)
                 break
@@ -4066,7 +4071,7 @@ class ProfileLoader:
         errors: list[str],
         idle: bool,
         profile_associations_changed: bool,
-    ) -> None:
+    ) -> bool:
         """Handle profile updates and notify user.
 
         Args:
@@ -4078,6 +4083,9 @@ class ProfileLoader:
             idle (bool): Indicates if the system is idle.
             profile_associations_changed (bool): Indicates if profile
                 associations changed.
+
+        Returns:
+            bool: Updated ``displaycal_running`` state.
         """
         if results or errors:
             if results:
@@ -4106,20 +4114,22 @@ class ProfileLoader:
                 and (not profile_associations_changed or not self._reset_gamma_ramps)
             ):
                 self.reload_count += 1
-            if displaycal_running != self._is_displaycal_running():
+            is_displaycal_running = self._is_displaycal_running()
+            if displaycal_running != is_displaycal_running:
                 msg = lang.getstr(
                     "app.detection_lost.calibration_loading_enabled"
                     if displaycal_running
                     else "app.detected.calibration_loading_disabled",
                     APPNAME,
                 )
-                displaycal_running = self._is_displaycal_running()
+                displaycal_running = is_displaycal_running
                 print(msg)
                 self.notify([msg], [], displaycal_running, show_notification=False)
             elif (
                 apply_profiles != self.__apply_profiles or profile_associations_changed
             ):
                 self._post_to_gui_thread(self._refresh_visual_state)
+        return displaycal_running
 
     def shutdown(self) -> None:
         """Shut down the profile loader."""
@@ -4362,14 +4372,106 @@ class ProfileLoader:
                 return True
         return False
 
+    @staticmethod
+    def _is_pid_running(pid: int) -> bool:
+        """Return True if a process with the given PID is currently alive."""
+        if pid <= 0:
+            return False
+        if sys.platform == "win32":
+            process_query_limited_info = 0x1000
+            still_active = 259
+            try:
+                handle = win32api.OpenProcess(process_query_limited_info, False, pid)
+            except pywintypes.error as exception:
+                return exception.args[0] == winerror.ERROR_ACCESS_DENIED
+            try:
+                return win32process.GetExitCodeProcess(handle) == still_active
+            except pywintypes.error:
+                return False
+            finally:
+                win32api.CloseHandle(handle)
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+        except OSError:
+            return False
+        return True
+
+    @staticmethod
+    def _is_local_port_in_use(port: int) -> bool:
+        """Return True if ``127.0.0.1:<port>`` is currently bound/listening.
+
+        Probes via ``bind`` without ``SO_REUSEADDR`` rather than ``connect`` so
+        DisplayCAL's ``ScriptingHost`` does not accept a connection or log/spawn
+        a handler thread on every 3-second poll.
+        """
+        if port <= 0 or port > 65535:
+            return False
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sock.bind(("127.0.0.1", port))
+        except OSError:
+            return True
+        finally:
+            sock.close()
+        return False
+
     def _is_displaycal_running(self) -> bool:
-        """Check if DisplayCAL is running by looking for its lock file.
+        """Check if DisplayCAL is actually running (ignoring stale lock files).
+
+        ``DisplayCAL.lock`` is only OS-locked transiently during app startup and
+        shutdown; while running, each line records either ``<port>`` (when the
+        localhost scripting socket bound) or ``<pid>:`` (fallback when localhost
+        is unavailable). Verify that at least one recorded port or PID is live,
+        or that an empty lockfile is actively held by a starting instance.
 
         Returns:
             bool: True if DisplayCAL is running, False otherwise.
         """
         displaycal_lockfile = os.path.join(CONFIG_HOME, APPBASENAME + ".lock")
-        return os.path.isfile(displaycal_lockfile)
+        if not os.path.isfile(displaycal_lockfile):
+            return False
+        try:
+            with open(displaycal_lockfile, "r", encoding="utf-8", errors="replace") as f:
+                lines = [line.strip() for line in f.read().splitlines() if line.strip()]
+                if not lines:
+                    # Empty file may mean DisplayCAL is mid-startup holding AppLock.
+                    try:
+                        with FileLock(f, exclusive=True, blocking=False):
+                            return False
+                    except LockingError:
+                        return True
+                    except OSError:
+                        return True
+        except FileNotFoundError:
+            return False
+        except OSError:
+            # Exclusive lock or transient I/O error during startup/shutdown.
+            return True
+
+        for line in lines:
+            if ":" in line:
+                pid_str, port_str = line.split(":", 1)
+            else:
+                pid_str, port_str = "", line
+            if port_str:
+                try:
+                    port = int(port_str)
+                except ValueError:
+                    port = 0
+                if port and self._is_local_port_in_use(port):
+                    return True
+            if pid_str:
+                try:
+                    pid = int(pid_str)
+                except ValueError:
+                    pid = 0
+                if pid and self._is_pid_running(pid):
+                    return True
+        return False
 
     def _is_other_running(
         self,
@@ -4390,33 +4492,32 @@ class ProfileLoader:
         """
         if sys.platform != "win32":
             return None
-        self._is_other_running_lock.acquire()
-        if enumerate_windows_and_processes:
-            # At launch, we won't be able to determine if madVR is running via
-            # the callback API, and we can only determine if another
-            # calibration solution is running by enumerating windows and
-            # processes anyway.
-            other_component = self.__other_component
-            self.__other_component = None, None, 0
-            # Look for known window classes
-            # Performance on C2D 3.16 GHz (Win7 x64, ~ 90 processes): ~ 1ms
-            self._hwnds_pids = set()
-            try:
-                win32gui.EnumWindows(self._enumerate_windows_callback, None)
-            except pywintypes.error as exception:
-                print("Enumerating windows failed:", exception)
-            if (
-                not self.__other_component[1]
-                or self.__other_component[1] == "madHcNetQueueWindow"
-            ):
-                self._look_for_known_processes(other_component)
-            if other_component != self.__other_component:
-                self._handle_component_detection(other_component)
-        result = (
-            self.__other_component[0:2] != (None, None)
-            and not self.__other_component[2]
-        )
-        self._is_other_running_lock.release()
+        with self._is_other_running_lock:
+            if enumerate_windows_and_processes:
+                # At launch, we won't be able to determine if madVR is running via
+                # the callback API, and we can only determine if another
+                # calibration solution is running by enumerating windows and
+                # processes anyway.
+                other_component = self.__other_component
+                self.__other_component = None, None, 0
+                # Look for known window classes
+                # Performance on C2D 3.16 GHz (Win7 x64, ~ 90 processes): ~ 1ms
+                self._hwnds_pids = set()
+                try:
+                    win32gui.EnumWindows(self._enumerate_windows_callback, None)
+                except pywintypes.error as exception:
+                    print("Enumerating windows failed:", exception)
+                if (
+                    not self.__other_component[1]
+                    or self.__other_component[1] == "madHcNetQueueWindow"
+                ):
+                    self._look_for_known_processes(other_component)
+                if other_component != self.__other_component:
+                    self._handle_component_detection(other_component)
+            result = (
+                self.__other_component[0:2] != (None, None)
+                and not self.__other_component[2]
+            )
         if self.__other_component[1] == "madHcNetQueueWindow":
             if enumerate_windows_and_processes:
                 # Check if gamma ramps were reset for current display
@@ -4597,7 +4698,7 @@ class ProfileLoader:
                     )
                     print(msg)
                     self.notify([msg], [], True, show_notification=False)
-                wx.CallAfter(wx.CallLater, 1500, self._check_madvr_reset_cal, args)
+                self._post_to_gui_thread_delayed(1500, self._check_madvr_reset_cal, args)
             elif args in self._madvr_instances:
                 self._madvr_instances.remove(args)
                 print("madVR instance disconnected:", "PID", pid, filename)
@@ -4901,6 +5002,17 @@ class ProfileLoader:
             *args (object): Positional arguments to pass to ``func``.
         """
         wx.CallAfter(wx.CallLater, delay_ms, func, *args)
+
+    def _show_error_dialog(self, exception: Exception) -> None:
+        """Toolkit-specific hook: display an error dialog for ``exception``.
+
+        This default (wx) implementation delegates to ``show_result_dialog``.
+        Overridden by toolkit subclasses (e.g. the Qt port).
+
+        Args:
+            exception (Exception): The exception to report to the user.
+        """
+        show_result_dialog(exception)
 
     def _animate_busy_icon(self) -> None:
         """Toolkit-specific hook: show a "processing" indicator while applying.
