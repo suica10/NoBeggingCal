@@ -188,6 +188,7 @@ from DisplayCAL.icc_profile import (
     s15Fixed16Number,
     s15Fixed16Number_tohex,
     set_display_profile,
+    unset_display_profile,
 )
 from DisplayCAL.log import LOG, DummyLogger, LogFile, get_file_logger
 from DisplayCAL.meta import DOMAIN, VERSION_STRING
@@ -16360,6 +16361,250 @@ BEGIN_DATA
             cmd, args, capture_output=True, skip_scripts=True, silent=False
         )
 
+    def _disassociate_display_profiles_win32(self):
+        """Disassociate WCS display profiles for the target display on Windows.
+
+        Follows the same device-key and per-user scope conventions used in
+        ``_install_profile_argyll`` and ``profile_loader``.
+
+        Returns:
+            bool | Exception: True if no profile remains associated (or none
+                was associated), or an Error if disassociation failed.
+        """
+        idx = getcfg("display.number") - 1
+        try:
+            device0 = util_win.get_display_device(idx, exception_cls=None)
+            devicea = util_win.get_display_device(idx, True)
+        except Exception as exception:
+            return Error(
+                f"{lang.getstr('calibration.reset_error')}\n\n"
+                f"Failed to query display device for profile disassociation: "
+                f"{exception}"
+            )
+        devicekeys = []
+        for device in (devicea, device0):
+            if device and device.DeviceKey and device.DeviceKey not in devicekeys:
+                devicekeys.append(device.DeviceKey)
+        if not devicekeys:
+            return Error(
+                f"{lang.getstr('calibration.reset_error')}\n\n"
+                f"No Windows display device found for display #{idx + 1}."
+            )
+        win32_state = self._pre_calibration_display_state["win32_devices"]
+        max_disassoc_attempts = 16
+        for devicekey in devicekeys:
+            try:
+                per_user = util_win.per_user_profiles_isenabled(devicekey=devicekey)
+                current_profile = get_display_profile(
+                    display_no=idx, path_only=True, devicekey=devicekey
+                )
+            except Exception as exception:
+                return Error(
+                    f"{lang.getstr('calibration.reset_error')}\n\n"
+                    f"Failed to query associated display profile: {exception}"
+                )
+            if not current_profile:
+                continue
+            dev_state = {
+                "devicekey": devicekey,
+                "switched_to_per_user": False,
+                "disassociated_profiles": [],
+            }
+            win32_state.append(dev_state)
+            if not per_user and not is_superuser():
+                # System-wide WCS disassociation requires elevation; enable
+                # per-user profiles (same convention as profile_loader) so the
+                # active user session no longer inherits the system default.
+                try:
+                    util_win.enable_per_user_profiles(True, devicekey=devicekey)
+                    dev_state["switched_to_per_user"] = True
+                    current_profile = get_display_profile(
+                        display_no=idx, path_only=True, devicekey=devicekey
+                    )
+                except Exception as exception:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        "Failed to switch display to per-user profile scope "
+                        f"to clear profile association: {exception}"
+                    )
+                if not current_profile:
+                    self.log(
+                        f"{APPNAME}: Enabled per-user profile scope for "
+                        f"{devicekey} to clear system profile association"
+                    )
+                    continue
+            seen_profiles = set()
+            for _ in range(max_disassoc_attempts):
+                if not current_profile:
+                    break
+                profile_name = os.path.basename(current_profile)
+                if not profile_name or profile_name in seen_profiles:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        f"Failed to disassociate display profile "
+                        f"'{profile_name}' from {devicekey}."
+                    )
+                seen_profiles.add(profile_name)
+                try:
+                    ok = unset_display_profile(profile_name, devicekey=devicekey)
+                except Exception as exception:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        f"Failed to disassociate display profile "
+                        f"'{profile_name}': {exception}"
+                    )
+                if not ok:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        f"Failed to disassociate display profile "
+                        f"'{profile_name}' from {devicekey}."
+                    )
+                dev_state["disassociated_profiles"].append(profile_name)
+                self.log(
+                    f"{APPNAME}: Disassociated display profile "
+                    f"'{profile_name}' from {devicekey}"
+                )
+                try:
+                    current_profile = get_display_profile(
+                        display_no=idx, path_only=True, devicekey=devicekey
+                    )
+                except Exception as exception:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        f"Failed to verify display profile disassociation: "
+                        f"{exception}"
+                    )
+            else:
+                if current_profile:
+                    return Error(
+                        f"{lang.getstr('calibration.reset_error')}\n\n"
+                        f"Too many profiles associated with {devicekey}; "
+                        "could not clear all display profile associations."
+                    )
+        return True
+
+    def reset_display_before_calibration(self):
+        """Ensure the target display is in a clean linear state before calibration.
+
+        On Windows (Vista+), disassociates any WCS display profile assigned to
+        the target display first so the OS does not reload a stale vcgt, then
+        resets the video card gamma table to linear via ``dispwin -c`` (which
+        also corrects Windows' 0..65280 linear-ramp mapping quirk).
+
+        Returns:
+            bool | Exception: True on success (or when skipped for dry-run /
+                virtual displays), or an Error if resetting failed.
+        """
+        self._pre_calibration_display_state = None
+        if getcfg("dry_run") or config.is_virtual_display():
+            return True
+        self._pre_calibration_display_state = {
+            "win32_devices": [],
+            "lut_reset": False,
+        }
+        if sys.platform == "win32" and sys.getwindowsversion() >= (6,):
+            result = self._disassociate_display_profiles_win32()
+            if isinstance(result, Exception) or not result:
+                self.restore_display_after_calibration_abort()
+                return (
+                    result
+                    if isinstance(result, Exception)
+                    else Error(lang.getstr("calibration.reset_error"))
+                )
+        if self.calibration_loading_supported:
+            self.log(lang.getstr("calibration.resetting"))
+            cmd, args = self.prepare_dispwin(False)
+            if isinstance(cmd, Exception):
+                self.restore_display_after_calibration_abort()
+                return Error(f"{lang.getstr('calibration.reset_error')}\n\n{cmd}")
+            if not cmd:
+                self.restore_display_after_calibration_abort()
+                return Error(lang.getstr("calibration.reset_error"))
+            result = self.exec_cmd(
+                cmd, args, capture_output=True, skip_scripts=True, silent=False
+            )
+            if isinstance(result, Exception):
+                self.restore_display_after_calibration_abort()
+                return Error(f"{lang.getstr('calibration.reset_error')}\n\n{result}")
+            if not result:
+                self.restore_display_after_calibration_abort()
+                return Error(lang.getstr("calibration.reset_error"))
+            self._pre_calibration_display_state["lut_reset"] = True
+            self.log(lang.getstr("calibration.reset_success"))
+        return True
+
+    def restore_display_after_calibration_abort(self):
+        """Restore the previously assigned display profile and LUT after abort/error.
+
+        Re-associates any Windows WCS display profiles that were cleared in
+        ``reset_display_before_calibration`` (in reverse order so the original
+        default profile is restored as default), restores per-user scope if it
+        was switched, and reloads the display profile's vcgt via ``dispwin``.
+        """
+        state = getattr(self, "_pre_calibration_display_state", None)
+        self._pre_calibration_display_state = None
+        if not state:
+            return
+        win32_devices = state.get("win32_devices") or []
+        if sys.platform == "win32" and sys.getwindowsversion() >= (6,):
+            for dev_state in win32_devices:
+                devicekey = dev_state["devicekey"]
+                for profile_name in reversed(dev_state["disassociated_profiles"]):
+                    try:
+                        if set_display_profile(profile_name, devicekey=devicekey):
+                            self.log(
+                                f"{APPNAME}: Restored display profile "
+                                f"'{profile_name}' on {devicekey}"
+                            )
+                        else:
+                            self.log(
+                                f"{APPNAME}: Warning - could not restore "
+                                f"display profile '{profile_name}' on {devicekey}"
+                            )
+                    except Exception as exception:
+                        self.log(
+                            f"{APPNAME}: Warning - failed to restore display "
+                            f"profile '{profile_name}' on {devicekey}: {exception}"
+                        )
+                if dev_state["switched_to_per_user"]:
+                    try:
+                        util_win.enable_per_user_profiles(False, devicekey=devicekey)
+                        self.log(
+                            f"{APPNAME}: Restored system profile scope on {devicekey}"
+                        )
+                    except Exception as exception:
+                        self.log(
+                            f"{APPNAME}: Warning - failed to restore system "
+                            f"profile scope on {devicekey}: {exception}"
+                        )
+        if self.calibration_loading_supported and (
+            state.get("lut_reset") or win32_devices
+        ):
+            cmd, args = self.prepare_dispwin(cal=True)
+            if not cmd or isinstance(cmd, Exception):
+                self.log(
+                    f"{APPNAME}: Warning - could not prepare dispwin to "
+                    f"restore display calibration: {cmd}"
+                )
+                return
+            prev_abort = getattr(self, "subprocess_abort", False)
+            prev_output = list(self.output)
+            self.subprocess_abort = False
+            try:
+                result = self.exec_cmd(
+                    cmd, args, capture_output=True, skip_scripts=True, silent=True
+                )
+                if isinstance(result, Exception) or not result:
+                    self.log(
+                        f"{APPNAME}: Warning - failed to reload previous "
+                        f"display calibration: {result}"
+                    )
+                else:
+                    self.log(f"{APPNAME}: Restored previous display calibration")
+            finally:
+                self.subprocess_abort = prev_abort
+                self.output = prev_output
+
     def safe_send(self, data):
         """Send data to the current subprocess, retrying if necessary.
 
@@ -17308,8 +17553,12 @@ BEGIN_DATA
                 occurs, or True if the calibration was successful. If no
                 calibration was performed, it returns False.
         """
+        result = self.reset_display_before_calibration()
+        if isinstance(result, Exception) or not result:
+            return result
         result = self.detect_video_levels()
         if isinstance(result, Exception) or not result:
+            self.restore_display_after_calibration_abort()
             return result
         capture_output = False
         if sys.stdout and hasattr(sys.stdout, "isatty") and not sys.stdout.isatty():
@@ -17443,6 +17692,10 @@ BEGIN_DATA
             else:
                 setcfg("calibration.file", dst_pathname + ".cal")
                 setcfg("last_cal_or_icc_path", dst_pathname + ".cal")
+        if isinstance(result, Exception) or not result:
+            self.restore_display_after_calibration_abort()
+        else:
+            self._pre_calibration_display_state = None
         return result
 
     @property
