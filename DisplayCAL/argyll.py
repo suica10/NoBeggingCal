@@ -491,9 +491,7 @@ def validate_search_paths(paths: None | list[str] = None) -> list[str]:
         # ArgyllCMS next to the executable): an explicitly configured
         # argyll.dir still wins, the bundle beats a random PATH entry.
         if getattr(sys, "frozen", False):
-            bundled = os.path.join(
-                os.path.dirname(sys.executable), "ArgyllCMS", "bin"
-            )
+            bundled = os.path.join(os.path.dirname(sys.executable), "ArgyllCMS", "bin")
             if os.path.isdir(bundled) and bundled not in paths:
                 paths.insert(insert_at, bundled)
     return paths
