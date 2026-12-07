@@ -8,7 +8,7 @@ NoBeggingCal is a fork of [DisplayCAL](https://displaycal.net/) (the
 calibrate your monitor with a colorimeter or spectrophotometer — minus the
 parts that get in the way.
 
-**Status: pre-release.** The first public builds are being prepared.
+**Status:** 4.0 Beta 1 is out — see the Releases page.
 
 ## Why this fork exists
 
@@ -20,6 +20,11 @@ So this fork keeps the calibration and drops the begging:
 
 - **No donation dialog.** Not at startup, not ever. It is disabled in the code,
   not just hidden behind a setting that an update can quietly reset.
+- **Faster profiling.** A cache in the colour-math code was silently never
+  hitting, so identical conversions were recomputed throughout profile
+  generation. With it fixed, the largest testchart profile — which
+  DisplayCAL estimates at 51 minutes — completes in 16 minutes on the
+  maintainer's machine.
 - **Profile application fixes (in progress).** On some Windows setups a
   profile that DisplayCAL itself created cannot be loaded or applied from the
   GUI. We are tracing that path in the source and fixing it in the open.
