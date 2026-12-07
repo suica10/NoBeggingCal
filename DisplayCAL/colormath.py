@@ -8,10 +8,12 @@ In most cases, unless otherwise stated RGB is R'G'B' (gamma-compressed)
 from __future__ import annotations
 
 import colorsys
+import functools
 import logging
 import math
 import sys
 import warnings
+from collections import OrderedDict
 from typing import TYPE_CHECKING, Any, Callable, overload
 
 import numpy
@@ -32,32 +34,67 @@ else:
     logger.setLevel(logging.INFO)
 
 
+def _freeze_cache_arg(arg: Any) -> Any:  # noqa: ANN401
+    """Convert nested lists/tuples/dicts into hashable tuples for cache keys."""
+    if isinstance(arg, list):
+        return ("__list__", tuple(_freeze_cache_arg(item) for item in arg))
+    if isinstance(arg, tuple):
+        return tuple(_freeze_cache_arg(item) for item in arg)
+    if isinstance(arg, dict):
+        return tuple(
+            sorted((k, _freeze_cache_arg(v)) for k, v in arg.items())
+        )
+    return arg
+
+
+def _clone_cached_value(value: Any) -> Any:  # noqa: ANN401
+    """Return a shallow-safe copy for mutable cached containers (Matrix3x3, list)."""
+    if isinstance(value, Matrix3x3):
+        return Matrix3x3(value)
+    if isinstance(value, list):
+        return list(value)
+    if isinstance(value, tuple):
+        if any(isinstance(item, (Matrix3x3, list)) for item in value):
+            return tuple(_clone_cached_value(item) for item in value)
+        return value
+    return value
+
+
 def cache(f: Callable) -> Callable[..., Any]:
-    """Decorator to convert list arguments to tuples and cache.
+    """Decorator to convert list arguments to tuples and cache (LRU, maxsize=4096).
 
     Args:
         f (Callable): The function to wrap.
     """
+    cache_store: OrderedDict[Any, Any] = OrderedDict()
+    maxsize = 4096
+    f.cache = cache_store
 
+    @functools.wraps(f)
     def wrapper(*args, **kwargs) -> Any:  # noqa: ANN401
-        cache_hash = (
-            ((tuple(arg) if isinstance(arg, (list, tuple)) else arg for arg in args)),
-            (
-                (key, tuple(kwargs[key]))
-                if isinstance(kwargs[key], (list, tuple))
-                else kwargs[key]
-                for key in kwargs
-            ),
-        )
-        if not hasattr(f, "cache"):
-            f.cache = {}
-        if cache_hash in f.cache:
-            return f.cache[cache_hash]
+        try:
+            cache_hash = (
+                tuple(_freeze_cache_arg(arg) for arg in args),
+                tuple(
+                    (key, _freeze_cache_arg(kwargs[key]))
+                    for key in sorted(kwargs)
+                ),
+            )
+            hash(cache_hash)
+        except TypeError:
+            return f(*args, **kwargs)
+
+        if cache_hash in cache_store:
+            cache_store.move_to_end(cache_hash)
+            return _clone_cached_value(cache_store[cache_hash])
 
         result = f(*args, **kwargs)
-        f.cache[cache_hash] = result
+        cache_store[cache_hash] = _clone_cached_value(result)
+        if len(cache_store) > maxsize:
+            cache_store.popitem(last=False)
         return result
 
+    wrapper.cache = cache_store
     return wrapper
 
 

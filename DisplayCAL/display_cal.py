@@ -286,12 +286,16 @@ if sys.platform == "win32":
 elif sys.platform == "darwin":
     from DisplayCAL import util_mac
 
-try:
-    from DisplayCAL.chromecast_pattern_generator import ChromeCastPatternGenerator
-except ImportError:
-    from types import NoneType
 
-    ChromeCastPatternGenerator = NoneType
+def _is_chromecast_patterngenerator(patterngenerator: Any) -> bool:
+    """Return True if patterngenerator is a ChromeCastPatternGenerator instance without eager import."""
+    if patterngenerator is None:
+        return False
+    mod = sys.modules.get("DisplayCAL.chromecast_pattern_generator")
+    if mod is None:
+        return False
+    cls = getattr(mod, "ChromeCastPatternGenerator", None)
+    return cls is not None and isinstance(patterngenerator, cls)
 
 try:
     from DisplayCAL.wx_ccxx_plot import CCXXPlot
@@ -3223,12 +3227,6 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         self.Bind(
             wx.EVT_MENU, self.enable_dry_run_handler, self.menuitem_enable_dry_run
         )
-        self.menuitem_startup_sound = options.FindItemById(
-            options.FindItem("startup_sound.enable")
-        )
-        self.Bind(
-            wx.EVT_MENU, self.startup_sound_enable_handler, self.menuitem_startup_sound
-        )
         self.menuitem_use_simple_splash = None
         if (use_simple_splash_menu_id := options.FindItem("splash.simple")) is not None:
             self.menuitem_use_simple_splash = options.FindItemById(
@@ -3618,7 +3616,6 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         self.menuitem_enable_3dlut_tab.Check(bool(getcfg("3dlut.tab.enable")))
         self.menuitem_enable_argyll_debug.Check(bool(getcfg("argyll.debug")))
         self.menuitem_enable_dry_run.Check(bool(getcfg("dry_run")))
-        self.menuitem_startup_sound.Check(bool(getcfg("startup_sound.enable")))
         if self.menuitem_use_simple_splash:
             self.menuitem_use_simple_splash.Check(bool(getcfg("splash.simple")))
         self.menuitem_use_fancy_progress.Check(bool(getcfg("use_fancy_progress")))
@@ -6491,14 +6488,6 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         else:
             self.extra_args.Show()
 
-    def startup_sound_enable_handler(self, event: wx.Event) -> None:
-        """Handle the startup sound enable menu item.
-
-        Args:
-            event (wx.Event): The event triggered by the menu item.
-        """
-        setcfg("startup_sound.enable", int(self.menuitem_startup_sound.IsChecked()))
-
     def use_simple_splash_handler(self, event: wx.Event) -> None:
         """Handle the simple splash screen menu item.
 
@@ -7414,11 +7403,7 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
             geometry=geometry,
             profile=profile,
         )
-        if (
-            patterngenerator
-            and ChromeCastPatternGenerator
-            and isinstance(patterngenerator, ChromeCastPatternGenerator)
-        ):
+        if _is_chromecast_patterngenerator(patterngenerator):
             self.wpeditor.Bind(wx.EVT_CLOSE, self.patterngenerator_disconnect)
         self.wpeditor.RealCenterOnScreen()
         self.wpeditor.Show()
@@ -7482,11 +7467,7 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         frame.Sizer.Add(panel, 1, flag=wx.EXPAND)
         frame.Sizer.SetSizeHints(frame)
         frame.Sizer.Layout()
-        if (
-            self.worker.patterngenerator
-            and ChromeCastPatternGenerator
-            and isinstance(self.worker.patterngenerator, ChromeCastPatternGenerator)
-        ):
+        if _is_chromecast_patterngenerator(self.worker.patterngenerator):
             frame.Bind(wx.EVT_CLOSE, self.patterngenerator_disconnect)
         frame.Show()
         self.measureframes.append(frame)
@@ -11065,10 +11046,8 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         display_name = config.get_display_name(None, True)
         if display_name == "Web @ localhost" or display_name.startswith("Chromecast "):
             for name, patterngenerator in list(self.worker.patterngenerators.items()):
-                if (
-                    display_name.startswith("Chromecast ")
-                    and ChromeCastPatternGenerator
-                    and isinstance(patterngenerator, ChromeCastPatternGenerator)
+                if display_name.startswith("Chromecast ") and _is_chromecast_patterngenerator(
+                    patterngenerator
                 ):
                     # Chromecast uses a single client session; reset it so dispwin
                     # can establish a fresh connection for each run.
@@ -21989,16 +21968,6 @@ class StartupFrame(start_cls):
         else:
             self.SetTransparent(0)
             self._alpha = 0
-
-        audio.safe_init()
-        if audio._LIB:
-            print(lang.getstr("audio.lib", f"{audio._LIB} {audio._LIB_VERSION}"))
-        # Startup sound
-        # Needs to be stereo!
-        if getcfg("startup_sound.enable"):
-            self.startup_sound = audio.Sound(get_data_path("theme/intro_new.wav"))
-            self.startup_sound.volume = 0.8
-            self.startup_sound.safe_play()
 
         # We need to use CallLater instead of CallAfter otherwise dialogs
         # will not show while the main frame is not yet initialized
