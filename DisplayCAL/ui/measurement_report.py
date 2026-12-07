@@ -1718,14 +1718,19 @@ class ReportPanel(QWidget):
             tech = getcfg("display.technology").lower()
             if isinstance(tech, bytes):
                 tech = tech.decode("utf-8")
+            is_fixed_integration = (
+                len(integration_time) >= 2
+                and integration_time[0] == integration_time[1]
+            )
             prop = [1, 1]
-            if "plasma" in tech or "crt" in tech:
-                prop[0] = 1.9
-            elif "projector" in tech or "dlp" in tech:
+            if "projector" in tech or "dlp" in tech:
                 prop[0] = 2.2
                 prop[1] = 2.2
-            elif "oled" in tech:
-                prop[0] = 2.2
+            elif not is_fixed_integration:
+                if "plasma" in tech or "crt" in tech:
+                    prop[0] = 1.9
+                elif "oled" in tech:
+                    prop[0] = 2.2
             integration_time = [
                 min(prop[i] * v, 20) for i, v in enumerate(integration_time)
             ]

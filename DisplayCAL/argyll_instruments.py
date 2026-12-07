@@ -372,7 +372,8 @@ instruments = {
         "projector_mode": False,
         "sensor_cal": True,
         "skip_sensor_cal": True,
-        "integration_time": [1.6, 1.6],  # Using SpyderX values until measured
+        # Theoretical: spydX2_reset (0.5s) + fixed integration (0.714s) = 1.214s
+        "integration_time": [1.2, 1.2],
         "refresh": False,
     },
     "Spyder 2024": {
@@ -383,7 +384,8 @@ instruments = {
         "projector_mode": False,
         "sensor_cal": True,
         "skip_sensor_cal": True,
-        "integration_time": [1.6, 1.6],  # Using SpyderX values until measured
+        # Theoretical: spydX2_reset (0.5s) + fixed integration (0.714s) = 1.214s
+        "integration_time": [1.2, 1.2],
         "refresh": False,
     },
     "Huey": {
