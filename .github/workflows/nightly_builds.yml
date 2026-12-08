@@ -219,6 +219,22 @@ jobs:
           TARGET_ARCH="${{ matrix.architecture == 'x64' && 'x86_64' || 'arm64' }}"
           python native_build.py py2app --arch=$TARGET_ARCH
 
+      - name: Bundle patched ArgyllCMS 3.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TARGET_ARCH="${{ matrix.architecture == 'x64' && 'x86_64' || 'arm64' }}"
+          mkdir -p /tmp/argyll-dl /tmp/argyll-ex
+          gh release download v3.5.1-nbc.1 --repo suica10/ArgyllCMS --pattern "*macos_${TARGET_ARCH}*.tar.gz" --dir /tmp/argyll-dl
+          tar -xzf /tmp/argyll-dl/*.tar.gz -C /tmp/argyll-ex
+          for APP_PATH in dist/*/DisplayCAL-*/*.app; do
+            DEST="$APP_PATH/Contents/MacOS/ArgyllCMS"
+            mkdir -p "$DEST"
+            cp -r /tmp/argyll-ex/Argyll_V3.5.1/. "$DEST/"
+            echo "Patched ArgyllCMS build (Spyder 2024 fix). License: AGPL-3.0, see License.txt in this folder. Corresponding source: https://github.com/suica10/ArgyllCMS (release v3.5.1-nbc.1)" > "$DEST/SOURCE.txt"
+            ls "$DEST/bin/targen" "$DEST/bin/dispread"
+          done
+
       - name: Force Ad-Hoc Signing
         run: |
           for APP_PATH in dist/*/DisplayCAL-*/*.app; do
