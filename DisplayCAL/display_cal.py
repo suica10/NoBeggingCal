@@ -18303,7 +18303,10 @@ class MainFrame(ReportFrame, BaseFrame, LUT3DMixin):
         if auto > 4:
             s = min(auto, 11) * 4 - 3
             g = s * 3 - 2
-            patches_amount = get_total_patches(4, 4, s, g, auto, auto, 0) + 34
+            # Cap the multi-step cube at 11 like s/g: uncapped it grows
+            # as m**3 + (m - 1)**3 (auto=18 would give 11140 patches).
+            m = min(auto, 11)
+            patches_amount = get_total_patches(4, 4, s, g, m, m, 0) + 34
             patches_amount += 120
             if event and proftype not in ("l", "x", "X"):
                 setcfg("profile.type", "x" if getcfg("3dlut.create") else "X")

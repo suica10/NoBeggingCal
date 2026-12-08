@@ -629,7 +629,8 @@ def testchart_patches_amount_for_auto(auto: int) -> int:
     if auto > 4:
         s = min(auto, 11) * 4 - 3
         g = s * 3 - 2
-        patches_amount = config.get_total_patches(4, 4, s, g, auto, auto, 0) + 34
+        m = min(auto, 11)
+        patches_amount = config.get_total_patches(4, 4, s, g, m, m, 0) + 34
         return patches_amount + 120
     return {1: 34, 2: 79, 3: 115}.get(auto, 175)
 

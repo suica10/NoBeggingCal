@@ -14567,7 +14567,8 @@ BEGIN_DATA
                             sleep(4)
                         s = min(auto, 11) * 4 - 3
                         g = s * 3 - 2
-                        f = get_total_patches(4, 4, s, g, auto, auto, 0)
+                        m = min(auto, 11)
+                        f = get_total_patches(4, 4, s, g, m, m, 0)
                         f += 120
                         cmd, args = (
                             get_argyll_util("targen"),
