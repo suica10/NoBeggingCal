@@ -4435,7 +4435,7 @@ class ProfileLoader:
         if not os.path.isfile(displaycal_lockfile):
             return False
         try:
-            with open(displaycal_lockfile, "r", encoding="utf-8", errors="replace") as f:
+            with open(displaycal_lockfile, encoding="utf-8", errors="replace") as f:
                 lines = [line.strip() for line in f.read().splitlines() if line.strip()]
                 if not lines:
                     # Empty file may mean DisplayCAL is mid-startup holding AppLock.
@@ -4698,7 +4698,9 @@ class ProfileLoader:
                     )
                     print(msg)
                     self.notify([msg], [], True, show_notification=False)
-                self._post_to_gui_thread_delayed(1500, self._check_madvr_reset_cal, args)
+                self._post_to_gui_thread_delayed(
+                    1500, self._check_madvr_reset_cal, args
+                )
             elif args in self._madvr_instances:
                 self._madvr_instances.remove(args)
                 print("madVR instance disconnected:", "PID", pid, filename)
