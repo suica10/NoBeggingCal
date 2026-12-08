@@ -487,13 +487,24 @@ def validate_search_paths(paths: None | list[str] = None) -> list[str]:
                 paths.remove(argyll_dir)
             paths = [argyll_dir, *paths]
             insert_at = 1
-        # Bundled ArgyllCMS (NoBeggingCal Windows installer ships a patched
-        # ArgyllCMS next to the executable): an explicitly configured
-        # argyll.dir still wins, the bundle beats a random PATH entry.
+        # Bundled ArgyllCMS (NoBeggingCal ships a patched ArgyllCMS with
+        # the app): an explicitly configured argyll.dir still wins, the
+        # bundle beats a random PATH entry. Windows places it next to the
+        # executable; the macOS .app places it under Contents/Resources
+        # (loose files under Contents/MacOS fail codesign deep
+        # verification, as they are treated as code objects).
         if getattr(sys, "frozen", False):
-            bundled = os.path.join(os.path.dirname(sys.executable), "ArgyllCMS", "bin")
-            if os.path.isdir(bundled) and bundled not in paths:
-                paths.insert(insert_at, bundled)
+            exe_dir = os.path.dirname(sys.executable)
+            candidates = [
+                os.path.join(exe_dir, "ArgyllCMS", "bin"),
+                os.path.normpath(
+                    os.path.join(exe_dir, "..", "Resources", "ArgyllCMS", "bin")
+                ),
+            ]
+            for bundled in candidates:
+                if os.path.isdir(bundled) and bundled not in paths:
+                    paths.insert(insert_at, bundled)
+                    break
     return paths
 
 
