@@ -24,10 +24,16 @@ from DisplayCAL.icc_profile import (
     Text,
     dateTimeNumber,
     hexrepr,
+    s15Fixed16Number,
     s15Fixed16Number_tohex,
     uInt8Number_tohex,
     uInt16Number_tohex,
     uInt32Number_tohex,
+)
+from DisplayCAL.icc_profile.codecs import (
+    u16Fixed16Number_tohex,
+    u8Fixed8Number_tohex,
+    uInt64Number_tohex,
 )
 from DisplayCAL.util_os import which
 
@@ -365,6 +371,46 @@ def test_uInt16Number_tohex_tohex_is_working_properly():
     result = uInt16Number_tohex(test_value)
     expected_value = b"/["
     assert result == expected_value
+
+
+def test_uInt16Number_tohex_saturates_out_of_range():
+    """Out-of-range floats saturate instead of raising struct.error (#478)."""
+    assert uInt16Number_tohex(65535.6) == b"\xff\xff"
+    assert uInt16Number_tohex(70000) == b"\xff\xff"
+    assert uInt16Number_tohex(-1) == b"\x00\x00"
+
+
+def test_u8Fixed8Number_tohex_saturates_out_of_range():
+    assert u8Fixed8Number_tohex(255.996) == b"\xff\xff"
+    assert u8Fixed8Number_tohex(256.0) == b"\xff\xff"
+    assert u8Fixed8Number_tohex(-0.5) == b"\x00\x00"
+
+
+def test_uInt32_and_uInt64_tohex_saturate_out_of_range():
+    assert uInt32Number_tohex(2**32) == b"\xff\xff\xff\xff"
+    assert uInt32Number_tohex(-1.0) == b"\x00\x00\x00\x00"
+    assert uInt64Number_tohex(2**64) == b"\xff" * 8
+
+
+def test_s15Fixed16Number_tohex_saturates_out_of_range():
+    assert s15Fixed16Number(s15Fixed16Number_tohex(32768.0)) == pytest.approx(
+        32767.99998, abs=1e-4
+    )
+    assert s15Fixed16Number(s15Fixed16Number_tohex(-32769.0)) == -32768.0
+
+
+def test_u16Fixed16Number_tohex_saturates_out_of_range():
+    # Previously masked (wrapped); now saturates like the other encoders.
+    assert u16Fixed16Number_tohex(-1.0) == b"\x00\x00\x00\x00"
+    assert u16Fixed16Number_tohex(65536.0) == b"\xff\xff\xff\xff"
+
+
+def test_uInt8Number_tohex_still_truncates_low_byte():
+    # Historical behaviour (see test above): values within the ">H" range
+    # keep their low byte; only out-of-range values saturate.
+    assert uInt8Number_tohex(1321) == b")"
+    assert uInt8Number_tohex(70000) == b"\xff"
+    assert uInt8Number_tohex(-1) == b"\x00"
 
 
 def test_dict_type():

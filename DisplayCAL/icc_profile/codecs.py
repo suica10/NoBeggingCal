@@ -23,6 +23,17 @@ if TYPE_CHECKING:
     )
 
 
+def _saturate_rounded(value: float, low: int, high: int) -> int:
+    """Round ``value`` and clamp the result to ``[low, high]``.
+
+    Callers feed these encoders float curve/cLUT data scaled to the full
+    integer range, where e.g. 65535.6 rounds to 65536 and used to raise
+    ``struct.error`` instead of writing the profile (#478). Saturating
+    keeps the nearest representable value.
+    """
+    return max(low, min(high, round(value)))
+
+
 def legacy_PCSLab_dec_to_uInt16(L: float, a: float, b: float) -> list[int]:  # noqa: N802, N803
     """Convert ICCv2 (legacy) PCS L*a*b* float values to int.
 
@@ -154,7 +165,7 @@ def s15Fixed16Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 4-byte hex representation of the number.
     """
-    return struct.pack(">i", round(num * 65536))
+    return struct.pack(">i", _saturate_rounded(num * 65536, -(2**31), 2**31 - 1))
 
 
 def s15f16_is_equal(a: bytes, b: bytes, quantizer: None | Callable = None) -> bool:
@@ -206,7 +217,7 @@ def u16Fixed16Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 2-byte hex representation of the number.
     """
-    return struct.pack(">I", round(num * 65536) & 0xFFFFFFFF)
+    return struct.pack(">I", _saturate_rounded(num * 65536, 0, 0xFFFFFFFF))
 
 
 def u8Fixed8Number(binaryString: bytes) -> int:  # noqa: N802, N803
@@ -230,7 +241,7 @@ def u8Fixed8Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 1-byte hex representation of the number.
     """
-    return struct.pack(">H", round(num * 256))
+    return struct.pack(">H", _saturate_rounded(num * 256, 0, 0xFFFF))
 
 
 def uInt16Number(binaryString: bytes) -> int:  # noqa: N802, N803
@@ -254,7 +265,8 @@ def uInt16Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 2-byte hex representation of the number.
     """
-    return struct.pack(">H", round(num))  # num can be float despite the type hint
+    # num can be float despite the type hint
+    return struct.pack(">H", _saturate_rounded(num, 0, 0xFFFF))
 
 
 def uInt32Number(binaryString: bytes) -> int:  # noqa: N802, N803
@@ -278,7 +290,8 @@ def uInt32Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 4-byte hex representation of the number.
     """
-    return struct.pack(">I", round(num))  # num can be float despite the type hint
+    # num can be float despite the type hint
+    return struct.pack(">I", _saturate_rounded(num, 0, 0xFFFFFFFF))
 
 
 def uInt64Number(binaryString: bytes) -> int:  # noqa: N802, N803
@@ -302,7 +315,8 @@ def uInt64Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 8-byte hex representation of the number.
     """
-    return struct.pack(">Q", round(num))  # num can be float despite the type hint
+    # num can be float despite the type hint
+    return struct.pack(">Q", _saturate_rounded(num, 0, 0xFFFFFFFFFFFFFFFF))
 
 
 def uInt8Number(binaryString: bytes) -> int:  # noqa: N802, N803
@@ -326,7 +340,9 @@ def uInt8Number_tohex(num: int) -> bytes:  # noqa: N802
     Returns:
         bytes: The 1-byte hex representation of the number.
     """
-    return struct.pack(">H", round(num))[1:2]  # num can be float despite the type hint
+    # num can be float despite the type hint. Clamping to the full ">H" range
+    # (rather than 255) preserves the historical low-byte truncation.
+    return struct.pack(">H", _saturate_rounded(num, 0, 0xFFFF))[1:2]
 
 
 def videoCardGamma(  # noqa: N802
