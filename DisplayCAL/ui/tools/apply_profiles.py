@@ -658,6 +658,10 @@ class QtProfileLoader(profile_loader.ProfileLoader):
         enumeration; ``QDialog``\ s (Exceptions, Profile Associations, ...)
         are excluded just like wx excludes ``wx.Dialog``\ s, so opening/
         closing one of those doesn't look like an external close request.
+        Transient widgets are excluded too (menus/popups/tooltips/splash
+        screens, upstream #1016): the tray menu appears/disappears on
+        right-click, and counting it would make the count drop on menu
+        close look like an external close request, quitting the daemon.
 
         Returns:
             list: The process's own top-level, non-dialog widgets.
@@ -668,7 +672,13 @@ class QtProfileLoader(profile_loader.ProfileLoader):
         return [
             widget
             for widget in app.topLevelWidgets()
-            if not isinstance(widget, QDialog)
+            if not isinstance(widget, (QDialog, QMenu))
+            and widget.windowType()
+            not in (
+                Qt.WindowType.Popup,
+                Qt.WindowType.ToolTip,
+                Qt.WindowType.SplashScreen,
+            )
         ]
 
     def _request_forced_shutdown(self) -> None:

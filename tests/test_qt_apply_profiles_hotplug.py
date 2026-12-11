@@ -25,7 +25,7 @@ os.environ.setdefault("QT_API", "pyside6")
 
 pytest.importorskip("qtpy")
 
-from qtpy.QtWidgets import QDialog, QWidget  # noqa: E402
+from qtpy.QtWidgets import QDialog, QMenu, QWidget  # noqa: E402
 
 from DisplayCAL.ui.tools.apply_profiles import (  # noqa: E402
     QtProfileLoader,
@@ -74,6 +74,22 @@ def test_enumerate_own_top_level_windows_excludes_dialogs(qapp, monkeypatch):
     finally:
         widget.deleteLater()
         dialog.deleteLater()
+        qapp.processEvents()
+
+
+def test_enumerate_own_top_level_windows_excludes_menus(qapp, monkeypatch):
+    """Tray menus are transient: counting them makes a menu close look like
+    an external window close and quits the daemon (upstream #1016)."""
+    pl = _make_pl(monkeypatch)
+    widget = QWidget()
+    menu = QMenu()
+    try:
+        windows = pl._enumerate_own_top_level_windows()
+        assert widget in windows
+        assert menu not in windows
+    finally:
+        widget.deleteLater()
+        menu.deleteLater()
         qapp.processEvents()
 
 
