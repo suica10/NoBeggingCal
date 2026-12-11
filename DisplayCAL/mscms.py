@@ -338,7 +338,11 @@ class WCSManager:
 
         self._start_worker()
         self._initialized = True
-        atexit.register(self._atexit_shutdown)
+        # Keep the exact callable object: atexit.unregister() matches by
+        # identity/equality, and a fresh bound-method object per attribute
+        # access would defeat a later unregister (#1047).
+        self._atexit_shutdown_hook = self._atexit_shutdown
+        atexit.register(self._atexit_shutdown_hook)
         logger.info("WCSManager initialized")
 
     def _start_worker(self) -> None:
@@ -552,7 +556,36 @@ class WCSManager:
 
         if self._response_listener_thread and self._response_listener_thread.is_alive():
             self._response_listener_thread.join(timeout=2.0)
+
+        # Stop the log listener/queue and drop the atexit hook, otherwise
+        # both are retained until interpreter exit (#1047). This runs after
+        # the worker is stopped, so nothing still holds the log queue.
+        self._stop_log_listener()
         logger.info("WCSManager shut down complete")
+
+    def _stop_log_listener(self) -> None:
+        """Stop the log ``QueueListener``, drain/close its queue, unregister atexit."""
+        listener = self._log_listener
+        self._log_listener = None
+        if listener is not None:
+            try:
+                listener.stop()
+            except Exception as exception:
+                logger.error(f"Failed to stop log listener: {exception}")
+
+        try:
+            while True:
+                self._log_queue.get_nowait()
+        except Empty:
+            pass
+        try:
+            self._log_queue.close()
+            self._log_queue.cancel_join_thread()
+        except Exception as exception:
+            logger.error(f"Failed to close log queue: {exception}")
+
+        hook = getattr(self, "_atexit_shutdown_hook", self._atexit_shutdown)
+        atexit.unregister(hook)
 
     def _atexit_shutdown(self) -> None:
         """Shutdown handler for atexit to ensure cleanup on normal interpreter exit."""

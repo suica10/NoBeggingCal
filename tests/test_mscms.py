@@ -105,6 +105,30 @@ def test_method_call_with_args(wcs_manager):
     assert device_key in result["args"]
 
 
+def test_shutdown_stops_log_listener_and_unregisters_atexit(
+    wcs_manager, monkeypatch
+):
+    # Regression test for #1047: shutdown() must stop the log QueueListener,
+    # release the manager reference, and unregister the atexit hook.
+    listener = wcs_manager._log_listener
+    assert listener is not None
+    listener_thread = getattr(listener, "_thread", None)
+    assert listener_thread is not None
+    assert listener_thread.is_alive()
+    unregistered = []
+    monkeypatch.setattr(mscms_module.atexit, "unregister", unregistered.append)
+
+    wcs_manager.shutdown()
+
+    assert unregistered == [wcs_manager._atexit_shutdown_hook]
+    assert wcs_manager._log_listener is None
+    assert not listener_thread.is_alive()
+
+    # A second shutdown is a no-op (in particular, no double unregister).
+    wcs_manager.shutdown()
+    assert unregistered == [wcs_manager._atexit_shutdown_hook]
+
+
 def test_call_after_shutdown_raises_error():
     import DisplayCAL.mscms as mscms_module
 
