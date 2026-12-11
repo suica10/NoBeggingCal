@@ -226,3 +226,84 @@ def test_query_colord_gi_for_newly_added_profile_timeout_reports_error(
         colord.query_colord_gi_for_newly_added_profile(
             client, "icc-123", filename=PROFILE_FILENAME, timeout=2
         )
+
+
+# ---------------------------------------------------------------------------
+# Missing colord daemon (upstream #590): GI/GLib errors must surface as
+# CDError (or degrade gracefully), never as a raw GLib.Error escaping the
+# installation flow. DBusException is GLib.Error under GI, the dbus-python
+# exception otherwise; raising it directly keeps these tests portable.
+# ---------------------------------------------------------------------------
+
+
+def _raise_service_unknown(*args, **kwargs):
+    raise colord.DBusException(
+        "GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: "
+        "The Name is not activatable"
+    )
+
+
+class _FakeGIClient:
+    def __init__(self, connect_result=True):
+        self.connect_result = connect_result
+
+    def connect_sync(self, cancellable):
+        if isinstance(self.connect_result, Exception):
+            raise self.connect_result
+        return self.connect_result
+
+
+def test_client_connect_converts_dbus_error_to_cderror(monkeypatch):
+    """connect_sync failing (daemon down) raises CDError, not GLib.Error."""
+
+    class FakeColord:
+        Client = type(
+            "Client",
+            (),
+            {
+                "new": staticmethod(
+                    lambda: _FakeGIClient(
+                        colord.DBusException("The Name is not activatable")
+                    )
+                )
+            },
+        )
+
+    monkeypatch.setattr(colord, "Colord", FakeColord, raising=False)
+    monkeypatch.setattr(colord, "cancellable", None, raising=False)
+
+    with pytest.raises(colord.CDError, match="not activatable"):
+        colord.client_connect()
+
+
+def test_client_connect_false_result_is_cderror(monkeypatch):
+    """A False connect result keeps raising the existing CDError."""
+
+    class FakeColord:
+        Client = type("Client", (), {"new": staticmethod(lambda: _FakeGIClient(False))})
+
+    monkeypatch.setattr(colord, "Colord", FakeColord, raising=False)
+    monkeypatch.setattr(colord, "cancellable", None, raising=False)
+
+    with pytest.raises(colord.CDError, match="Couldn't connect to colord"):
+        colord.client_connect()
+
+
+def test_device_connect_converts_dbus_error_to_cderror(monkeypatch):
+    """device.connect_sync failing raises CDError, not GLib.Error."""
+    device = _FakeGIClient(colord.DBusException("The Name is not activatable"))
+    client = type("Client", (), {"find_device_sync": lambda self, did, c: device})()
+
+    monkeypatch.setattr(colord, "cancellable", None, raising=False)
+
+    with pytest.raises(colord.CDError, match="not activatable"):
+        colord.device_connect(client, "xrandr-test")
+
+
+def test_get_display_device_ids_degrades_to_empty_without_colord(monkeypatch):
+    """No colord daemon: get_display_device_ids() returns [] (upstream #590)."""
+    fake = object.__new__(colord.DBusObject)
+    fake.get_devices_by_kind = _raise_service_unknown
+    monkeypatch.setattr(colord, "Colord", fake, raising=False)
+
+    assert colord.get_display_device_ids() == []

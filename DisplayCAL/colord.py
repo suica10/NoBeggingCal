@@ -142,10 +142,16 @@ def client_connect() -> Colord.Client:
     Returns:
         Colord.Client: Colord client instance.
     """
-    client = Colord.Client.new()
+    try:
+        client = Colord.Client.new()
 
-    # Connect to colord
-    if not client.connect_sync(cancellable):
+        # Connect to colord
+        connected = client.connect_sync(cancellable)
+    except DBusException as exception:
+        # E.g. GLib.Error "The Name is not activatable" when the colord
+        # daemon is not running (upstream #590)
+        raise CDError(safe_str(exception)) from exception
+    if not connected:
         raise CDError("Couldn't connect to colord")
     return client
 
@@ -172,7 +178,11 @@ def device_connect(client: Colord.Client, device_id: bytes | str) -> Device:
         raise CDError(exception.args[0]) from exception
 
     # Connect to device
-    if not device.connect_sync(cancellable):
+    try:
+        connected = device.connect_sync(cancellable)
+    except DBusException as exception:
+        raise CDError(safe_str(exception)) from exception
+    if not connected:
         raise CDError(f"Couldn't connect to device with ID {device_id!r}")
     return device
 
@@ -354,9 +364,13 @@ def get_devices_by_kind(kind: str) -> list:
     """
     if not isinstance(Colord, DBusObject):
         return []
-    return [
-        Device(str(object_path)) for object_path in Colord.get_devices_by_kind(kind)
-    ]
+    try:
+        object_paths = Colord.get_devices_by_kind(kind)
+    except DBusException:
+        # Colord unavailable (e.g. daemon not running, upstream #590):
+        # degrade to "no devices" like the not-available case above.
+        return []
+    return [Device(str(object_path)) for object_path in object_paths]
 
 
 def get_display_devices() -> list:
@@ -516,7 +530,11 @@ def install_profile_with_colord(
     )
 
     # Connect to profile
-    if not cdprofile.connect_sync(cancellable):
+    try:
+        connected = cdprofile.connect_sync(cancellable)
+    except DBusException as exception:
+        raise CDError(safe_str(exception)) from exception
+    if not connected:
         raise CDError("Could not connect to profile")
 
     # Connect to existing device
@@ -530,7 +548,11 @@ def install_profile_with_colord(
         warnings.warn(safe_str(exception), Warning, stacklevel=2)
 
     # Make profile default for device
-    if not device.make_profile_default_sync(cdprofile, cancellable):
+    try:
+        made_default = device.make_profile_default_sync(cdprofile, cancellable)
+    except DBusException as exception:
+        raise CDError(safe_str(exception)) from exception
+    if not made_default:
         raise CDError(
             f"Could not make profile {profile_id} default for device {device_id}"
         )
