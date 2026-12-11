@@ -199,7 +199,23 @@ jobs:
             ls "$DEST/bin/targen" "$DEST/bin/dispread"
           done
 
-      - name: Force Ad-Hoc Signing
+      - name: Import Developer ID certificate
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Sign with Developer ID
         run: |
           for APP_PATH in dist/*/DisplayCAL-*/*.app; do
             echo "Signing $APP_PATH..."
@@ -227,7 +243,7 @@ jobs:
               NAME=$(basename "$FW" .framework)
               find -L "$FW/Versions" -mindepth 2 -maxdepth 2 -type f -name "$NAME" -exec codesign --remove-signature {} +
             done
-            find -L "$APP_PATH/Contents" -type f \( -name "*.dylib" -o -name "*.so" \) -exec codesign -s - -f -o linker-signed {} +
+            find -L "$APP_PATH/Contents" -type f \( -name "*.dylib" -o -name "*.so" \) -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
             # QtWebEngineCore.framework bundles its own nested Helper .app
             # (Helpers/QtWebEngineProcess.app, duplicated again under
             # Versions/A/Helpers/), a separate code object that codesign
@@ -244,16 +260,16 @@ jobs:
             # each framework's real binary, then the .framework directory
             # pass -- confirmed with `codesign --verify --deep --strict`
             # against a real QtWebEngineCore.framework in this exact order.
-            find -L "$APP_PATH/Contents" -type d -name "*.app" -exec codesign -s - -f -o linker-signed {} +
+            find -L "$APP_PATH/Contents" -type d -name "*.app" -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
             # Sign each Qt framework's real binary directly -- see the
             # matching comment in the strip-signatures pass above for why
             # the .framework-directory pass below can't reach it.
             find -L "$APP_PATH/Contents" -type d -name "*.framework" | while read -r FW; do
               NAME=$(basename "$FW" .framework)
-              find -L "$FW/Versions" -mindepth 2 -maxdepth 2 -type f -name "$NAME" -exec codesign -s - -f -o linker-signed {} +
+              find -L "$FW/Versions" -mindepth 2 -maxdepth 2 -type f -name "$NAME" -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
             done
-            find -L "$APP_PATH/Contents" -type d -name "*.framework" -exec codesign -s - -f -o linker-signed {} +
-            codesign --force --deep --options runtime --entitlements misc/entitlements.plist --sign - "$APP_PATH"
+            find -L "$APP_PATH/Contents" -type d -name "*.framework" -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
+            codesign --force --deep --options runtime --entitlements misc/entitlements.plist --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" --timestamp "$APP_PATH"
           done
 
       - name: Build macOS DMG
@@ -272,6 +288,24 @@ jobs:
             --volname "DisplayCAL-${{ github.ref_name }}" \
             "dist/DisplayCAL-${{ github.ref_name }}-macOS-${TARGET_ARCH}.dmg" \
             "$STAGING_DIR"
+
+      - name: Notarize DMG
+        timeout-minutes: 40
+        env:
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          echo "$ASC_API_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc_api_key.p8"
+          DMG=$(ls dist/DisplayCAL-*-macOS-*.dmg)
+          xcrun notarytool submit "$DMG" \
+            --key "$RUNNER_TEMP/asc_api_key.p8" \
+            --key-id "$ASC_API_KEY_ID" \
+            --issuer "$ASC_API_ISSUER_ID" \
+            --wait
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+          rm -f "$RUNNER_TEMP/asc_api_key.p8"
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
