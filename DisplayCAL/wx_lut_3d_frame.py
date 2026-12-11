@@ -775,7 +775,6 @@ class LUT3DMixin:
                         return
                     tempcal = os.path.join(tempdir, "temp.cal")
                     cancel = False
-                    real_displays_count = 0
                     show_nonlinear_videolut_warning = False
                     for i, display_name in enumerate(self.worker.display_names):
                         if (
@@ -790,9 +789,10 @@ class LUT3DMixin:
                         ):
                             show_nonlinear_videolut_warning = True
                             break
-                        if not config.is_virtual_display(i):
-                            real_displays_count += 1
-                    if show_nonlinear_videolut_warning or real_displays_count == 1:
+                    # Only warn on an actually detected non-linear VCGT. The
+                    # previous `or real_displays_count == 1` term showed the
+                    # warning unconditionally on single-display systems (#182).
+                    if show_nonlinear_videolut_warning:
                         if copy_from_path:
                             confirm = lang.getstr("3dlut.save_as")
                         else:
