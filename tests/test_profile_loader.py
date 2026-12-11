@@ -6,6 +6,7 @@ profile loader's macOS watch.
 """
 
 import sys
+import threading
 from unittest import mock
 
 import pytest
@@ -455,3 +456,103 @@ def test_macos_watch_backs_off_after_repeated_non_convergence():
         config.setcfg("profile_loader.macos_reapply_watch_interval", 5)
         config.setcfg("profile_loader.macos_reapply_watch_unstable_threshold", 3)
         config.setcfg("profile_loader.macos_reapply_watch_backoff_seconds", 300)
+
+
+# ---------------------------------------------------------------------------
+# _check_keep_running / _run_on_gui_thread_sync (upstream #535, #1016)
+#
+# The monitoring thread must not enumerate toolkit top-level windows
+# directly: the GUI thread mutates that list while creating/destroying
+# dialogs (e.g. the Exceptions dialog), which crashed the loader with an
+# access violation on Windows/wx.
+# ---------------------------------------------------------------------------
+
+
+def _keep_running_stub(windows):
+    """ProfileLoader stub with fake enumeration/posting hooks."""
+    pl = _profile_loader_stub()
+    pl.numwindows = 0
+    pl._GUI_SYNC_TIMEOUT = 0.5
+    seen = {}
+
+    def enumerate_windows():
+        seen["ident"] = threading.get_ident()
+        seen["windows"] = windows
+        return windows
+
+    pl._enumerate_own_top_level_windows = enumerate_windows
+
+    def post_to_gui_thread(func, *args):
+        # Deliver on a dedicated "GUI" thread, like wx.CallAfter/Qt queued
+        # signals would (never inline on the caller's thread).
+        def run():
+            seen["gui_ident"] = threading.get_ident()
+            func(*args)
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        seen["gui_thread"] = thread
+
+    pl._post_to_gui_thread = post_to_gui_thread
+    return pl, seen
+
+
+def _call_from_background_thread(func):
+    """Run ``func`` on a non-main thread and return its result."""
+    outcome = {}
+
+    def target():
+        outcome["ident"] = threading.get_ident()
+        outcome["result"] = func()
+
+    thread = threading.Thread(target=target)
+    thread.start()
+    thread.join(timeout=10)
+    assert not thread.is_alive()
+    return outcome
+
+
+def test_check_keep_running_enumerates_on_gui_thread():
+    """Window enumeration runs on the GUI thread, not the monitoring thread."""
+    pl, seen = _keep_running_stub(["win1", "win2"])
+
+    outcome = _call_from_background_thread(pl._check_keep_running)
+
+    assert outcome["result"] is True
+    assert pl.numwindows == 2
+    assert seen["gui_ident"] is not None
+    assert seen["ident"] == seen["gui_ident"] != outcome["ident"]
+
+
+def test_check_keep_running_detects_window_close():
+    """A shrinking top-level window count still reports 'do not keep running'."""
+    pl, _seen = _keep_running_stub(["win1", "win2"])
+    assert _call_from_background_thread(pl._check_keep_running)["result"] is True
+
+    pl._enumerate_own_top_level_windows = lambda: ["win1"]
+    assert _call_from_background_thread(pl._check_keep_running)["result"] is False
+
+
+def test_check_keep_running_gui_timeout_keeps_running():
+    """No GUI-thread answer within the timeout must not stop the loader."""
+    pl, _seen = _keep_running_stub(["win1"])
+    pl.numwindows = 7
+    pl._GUI_SYNC_TIMEOUT = 0.05
+    pl._post_to_gui_thread = lambda func, *args: None  # GUI thread never answers
+
+    outcome = _call_from_background_thread(pl._check_keep_running)
+
+    assert outcome["result"] is True
+    assert pl.numwindows == 7
+
+
+def test_run_on_gui_thread_sync_inline_on_main_thread():
+    """On the main (GUI) thread the callable runs directly, without posting."""
+
+    def fail_post(func, *args):
+        raise AssertionError("must not post from the GUI thread")
+
+    pl = _profile_loader_stub()
+    pl._post_to_gui_thread = fail_post
+
+    assert pl._run_on_gui_thread_sync(lambda: ["win"]) == ["win"]

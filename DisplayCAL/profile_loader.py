@@ -1909,6 +1909,10 @@ class ProfileLoader:
     # fallback is cached instead of retried on every poll
     PROFILE_READ_RETRIES = 10
 
+    # How long a background thread waits for the GUI thread when it needs a
+    # synchronous answer from it (window enumeration, see _check_keep_running)
+    _GUI_SYNC_TIMEOUT = 1.0
+
     def __init__(self) -> None:
         self._bootstrap_app()
         self.reload_count = 0
@@ -2830,9 +2834,61 @@ class ProfileLoader:
             and max(self.child_devices_count.values()) == 1
         )
 
+    def _run_on_gui_thread_sync(
+        self, func: Callable[[], list], timeout: float | None = None
+    ) -> list | None:
+        """Run ``func`` on the GUI thread and wait for its result.
+
+        The display-configuration monitoring thread must never touch toolkit
+        window state directly: enumerating wx top-level windows (or Qt
+        top-level widgets) from the background thread races window
+        creation/destruction on the GUI thread (upstream #535, #1016).
+
+        Args:
+            func (Callable): Zero-argument callable returning a list.
+            timeout (float, optional): Seconds to wait for the GUI thread.
+                Defaults to :attr:`_GUI_SYNC_TIMEOUT`.
+
+        Returns:
+            list | None: ``func``'s result, or None if the GUI thread did
+                not answer within ``timeout`` (or ``func`` raised there).
+        """
+        if threading.current_thread() is threading.main_thread():
+            return func()
+        if timeout is None:
+            timeout = self._GUI_SYNC_TIMEOUT
+        result: list[list] = []
+
+        def _run() -> None:
+            try:
+                result.append(func())
+            except Exception:
+                pass
+            finally:
+                done.set()
+
+        done = threading.Event()
+        try:
+            self._post_to_gui_thread(_run)
+        except Exception:
+            return None
+        if done.wait(timeout) and result:
+            return result[0]
+        return None
+
     def _check_keep_running(self) -> bool:
         """Check if the application should keep running."""
-        numwindows = len(self._enumerate_own_top_level_windows())
+        # Enumerate on the GUI thread: this runs on the monitoring thread,
+        # and toolkit top-level window lists are mutated by GUI-thread
+        # window/dialog creation (upstream #535).
+        windows = self._run_on_gui_thread_sync(
+            self._enumerate_own_top_level_windows, self._GUI_SYNC_TIMEOUT
+        )
+        if windows is None:
+            # GUI thread did not answer in time (e.g. it is shutting down).
+            # Assume nothing changed instead of acting on stale state.
+            return True
+        numwindows = len(windows)
         if numwindows < self.numwindows:
             # One of our windows has been closed by an external event
             # (i.e. WM_CLOSE). This is a hint that something external is trying
@@ -2851,7 +2907,8 @@ class ProfileLoader:
         closed one of our windows, as a hint that we should comply and exit.
         This default (wx) implementation enumerates the current thread's
         native windows plus wx's own top-level window list. Overridden by
-        toolkit subclasses (e.g. the Qt port).
+        toolkit subclasses (e.g. the Qt port). Called on the GUI thread via
+        :meth:`_run_on_gui_thread_sync` (upstream #535).
 
         Returns:
             list: The window handles/objects currently considered "ours".
