@@ -6922,11 +6922,27 @@ END_DATA
                             display += " [PRIMARY]"
                     original_display = display
                     # Get monitor descriptions from EDID
+                    # On macOS, also pass the CoreGraphics vendor/product
+                    # numbers so the EDID can be matched by identity instead
+                    # of by position (upstream #1151)
+                    macos_identity = (
+                        get_macos_display_identity(i)
+                        if sys.platform == "darwin"
+                        else None
+                    )
+                    vendor_id, product_id = (
+                        macos_identity[1:] if macos_identity else (None, None)
+                    )
                     try:
                         # Important: display_name must be given for get_edid
                         # under Mac OS X, but it doesn't hurt to always
                         # include it
-                        edid = get_edid(i, display_name)
+                        edid = get_edid(
+                            i,
+                            display_name,
+                            vendor_id=vendor_id,
+                            product_id=product_id,
+                        )
                     except Exception as exception:
                         suppress_errors = (SystemError, TypeError, ValueError, WMIError)
                         if sys.platform == "win32":
@@ -6970,7 +6986,7 @@ END_DATA
                             # vendor/product so that two displays with the
                             # same resolution aren't both given the first
                             # one's name (issue #991)
-                            identity = get_macos_display_identity(i) or ()
+                            identity = macos_identity or ()
                             sp_name = get_display_name_from_system_profiler(
                                 rect.width, rect.height, *identity
                             )

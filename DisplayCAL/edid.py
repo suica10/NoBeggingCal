@@ -96,17 +96,22 @@ def get_edid(
     display_no: int = 0,
     display_name: None | str = None,
     device: None | str = None,
+    vendor_id: int | None = None,
+    product_id: int | None = None,
 ) -> dict:
     """Get and parse EDID. Return dict.
 
     On all platforms, display_no (zero-based) is used for index-based lookup.
-    On Mac OS X, display_name is tried first for name-based matching; if no
-    name match is found, falls back to the display at position display_no.
+    On Mac OS X, display_name is tried first for name-based matching, then
+    vendor_id/product_id (CoreGraphics numbers) if given; a purely positional
+    fallback is only used when a single EDID was found (upstream #1151).
 
     Args:
         display_no (int): The display number (zero-based).
         display_name (None | str): The display name (preferred match on macOS).
         device (None | str): The device identifier.
+        vendor_id (None | int): EDID vendor number (macOS only).
+        product_id (None | int): EDID product number (macOS only).
 
     Returns:
         dict: Parsed EDID data.
@@ -115,7 +120,7 @@ def get_edid(
     if sys.platform == "win32":
         edid = get_edid_windows(display_no, device)
     elif sys.platform == "darwin":
-        edid = get_edid_darwin(display_name, display_no)
+        edid = get_edid_darwin(display_name, display_no, vendor_id, product_id)
     else:
         edid = get_edid_from_xrandr(display_no)
 
@@ -279,17 +284,47 @@ def get_edid_windows_registry(id_: str, device: str) -> bytes:
     return edid
 
 
-def get_edid_darwin(display_name: str, display_no: int = 0) -> None | bytes:
+def _pnp_id_number(manufacturer_id: str) -> int | None:
+    """Return the numeric PNP vendor id for a 3-letter manufacturer id.
+
+    Inverse of :func:`parse_manufacturer_id`; CoreGraphics'
+    ``CGDisplayVendorNumber`` returns this numeric form.
+
+    Args:
+        manufacturer_id (str): Parsed EDID manufacturer id, e.g. "APP".
+
+    Returns:
+        int | None: The 15-bit PNP number, or None if not 3 letters.
+    """
+    if len(manufacturer_id) != 3:
+        return None
+    value = 0
+    for char in manufacturer_id:
+        value = (value << 5) | (ord(char) - ord("A") + 1)
+    return value
+
+
+def get_edid_darwin(
+    display_name: str,
+    display_no: int = 0,
+    vendor_id: int | None = None,
+    product_id: int | None = None,
+) -> None | bytes:
     """Get EDID via ioreg on macOS.
 
-    Tries to match by EDID monitor_name == display_name first.  When that
-    fails (e.g. because ArgyllCMS returns a generic name such as "Display #1"
-    on macOS Tahoe / Apple Silicon), falls back to returning the EDID at
-    position display_no from the list of valid EDIDs found in ioreg.
+    Tries to match by EDID monitor_name == display_name first, then by
+    vendor_id/product_id (``CGDisplayVendorNumber``/``CGDisplayModelNumber``)
+    when given.  Only when exactly one EDID was found does it fall back to
+    that single EDID: ioreg order does not reliably match Argyll/CoreGraphics
+    order on multi-GPU setups, so a positional guess can label one display
+    with another's EDID -- and name -- (upstream #1151).  Returning None
+    lets the caller keep Argyll's name or use its system_profiler fallback.
 
     Args:
         display_name (str): The display name reported by ArgyllCMS.
         display_no (int): Zero-based display index used as a fallback.
+        vendor_id (None | int): EDID vendor number, if known.
+        product_id (None | int): EDID product number, if known.
 
     Returns:
         None | bytes: Raw EDID bytes or None.
@@ -303,6 +338,7 @@ def get_edid_darwin(display_name: str, display_no: int = 0) -> None | bytes:
     if not stdout:
         return None
     all_edids = []
+    parsed_by_edid = []
     for edid in [
         binascii.unhexlify(edid_hex)
         for edid_hex in re.findall(
@@ -313,12 +349,22 @@ def get_edid_darwin(display_name: str, display_no: int = 0) -> None | bytes:
             continue
         all_edids.append(edid)
         parsed_edid = parse_edid(edid)
+        parsed_by_edid.append(parsed_edid)
         if parsed_edid.get("monitor_name", parsed_edid.get("ascii")) == display_name:
             return edid
     # Name-based match failed (ArgyllCMS gave a generic name like "Display #1").
-    # Fall back to the display at the given index so that the EDID monitor name
-    # can still be used for profile naming and display identification.
-    if 0 <= display_no < len(all_edids):
+    # Match by CoreGraphics vendor/product numbers when the caller knows them.
+    if vendor_id is not None and product_id is not None:
+        for edid, parsed_edid in zip(all_edids, parsed_by_edid, strict=True):
+            if (
+                _pnp_id_number(parsed_edid.get("manufacturer_id", "")) == vendor_id
+                and parsed_edid.get("product_id") == product_id
+            ):
+                return edid
+    # A positional guess is only unambiguous with a single EDID (upstream
+    # #1151); with several, return None so the caller falls back to
+    # Argyll's own display name / system_profiler instead of a wrong EDID.
+    if len(all_edids) == 1 and 0 <= display_no < len(all_edids):
         return all_edids[display_no]
     return None
 

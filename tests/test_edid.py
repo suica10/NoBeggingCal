@@ -10,6 +10,7 @@ from DisplayCAL import config, real_display_size_mm
 from DisplayCAL.config import getcfg
 from DisplayCAL.dev.mocks import check_call
 from DisplayCAL.edid import (
+    _pnp_id_number,
     get_display_name_from_system_profiler,
     get_edid,
     get_edid_darwin,
@@ -807,18 +808,46 @@ def test_get_edid_darwin_index_out_of_range(monkeypatch, patch_subprocess):
     assert result is None
 
 
-def test_get_edid_darwin_multi_display_index_fallback(monkeypatch, patch_subprocess):
-    """get_edid_darwin() selects the correct EDID by index for multi-display setups."""
+def test_get_edid_darwin_multi_display_no_positional_guess(
+    monkeypatch, patch_subprocess
+):
+    """Multi-display generic names get no EDID by position (upstream #1151).
+
+    ioreg order need not match Argyll/CoreGraphics order (built-in GPU +
+    eGPU), so guessing ``all_edids[display_no]`` can label the built-in
+    display with an external display's EDID and name.  With several EDIDs
+    and no name/vendor/product match, return None so the caller keeps
+    Argyll's name or falls back to system_profiler.
+    """
     monkeypatch.setattr("DisplayCAL.edid.subprocess", patch_subprocess)
     patch_subprocess.output["ioreg-cIODisplay-S-w0"] = _make_ioreg_output(
         _VP2768A_HEX, _U28E590_HEX
     )
 
-    result0 = get_edid_darwin("Display #1", display_no=0)
-    result1 = get_edid_darwin("Display #2", display_no=1)
+    assert get_edid_darwin("Display #1", display_no=0) is None
+    assert get_edid_darwin("Display #2", display_no=1) is None
 
-    assert result0 == _VP2768A_EDID
-    assert result1 == _U28E590_EDID
+
+def test_get_edid_darwin_matches_by_vendor_and_product(monkeypatch, patch_subprocess):
+    """CoreGraphics vendor/product numbers select the EDID by identity,
+    regardless of ioreg position (upstream #1151)."""
+    monkeypatch.setattr("DisplayCAL.edid.subprocess", patch_subprocess)
+    patch_subprocess.output["ioreg-cIODisplay-S-w0"] = _make_ioreg_output(
+        _VP2768A_HEX, _U28E590_HEX
+    )
+    parsed = parse_edid(_U28E590_EDID)
+    vendor_id = _pnp_id_number(parsed["manufacturer_id"])
+
+    # display_no points at the first ioreg entry, but the identity is the
+    # second display's: identity must win over position.
+    result = get_edid_darwin(
+        "Display #1",
+        display_no=0,
+        vendor_id=vendor_id,
+        product_id=parsed["product_id"],
+    )
+
+    assert result == _U28E590_EDID
 
 
 # ---------------------------------------------------------------------------
