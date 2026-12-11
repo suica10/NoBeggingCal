@@ -215,6 +215,27 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
           rm -f "$RUNNER_TEMP/cert.p12"
 
+      - name: Sign Mach-O files inside the Python zip
+        run: |
+          ID="Developer ID Application: katsunori azuma (F8X8H9J6AY)"
+          for APP_PATH in dist/*/DisplayCAL-*/*.app; do
+            for ZIP in $(find "$APP_PATH" -name "python*.zip" -path "*Resources/lib*"); do
+              EX=$(mktemp -d)
+              ditto -x -k "$ZIP" "$EX"
+              # py2app's template stubs are build-time files, never used
+              # at runtime; notarization rejects their unsigned binaries.
+              rm -rf "$EX/py2app/apptemplate" "$EX/py2app/bundletemplate"
+              find "$EX" -type f | while IFS= read -r f; do
+                if file "$f" | grep -q "Mach-O"; then
+                  codesign --sign "$ID" -f -o runtime --timestamp "$f"
+                fi
+              done
+              rm -f "$ZIP"
+              (cd "$EX" && zip -q -r -X "$ZIP" .)
+              rm -rf "$EX"
+            done
+          done
+
       - name: Sign with Developer ID
         run: |
           for APP_PATH in dist/*/DisplayCAL-*/*.app; do
@@ -269,7 +290,20 @@ jobs:
               find -L "$FW/Versions" -mindepth 2 -maxdepth 2 -type f -name "$NAME" -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
             done
             find -L "$APP_PATH/Contents" -type d -name "*.framework" -exec codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp {} +
+            # Catch-all for loose Mach-O executables the pattern passes
+            # above miss (PySide6 command-line tools under Resources/lib,
+            # the bundled ArgyllCMS tools). Files inside nested .framework
+            # or .app bundles are signed by their own passes and must not
+            # be modified after their container has been signed.
+            find -L "$APP_PATH/Contents" -type f | while IFS= read -r f; do
+              rel="${f#$APP_PATH/Contents/}"
+              case "$rel" in */*.framework/*|*/*.app/*) continue ;; esac
+              if file "$f" | grep -q "Mach-O"; then
+                codesign --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" -f -o runtime --timestamp "$f"
+              fi
+            done
             codesign --force --deep --options runtime --entitlements misc/entitlements.plist --sign "Developer ID Application: katsunori azuma (F8X8H9J6AY)" --timestamp "$APP_PATH"
+            codesign --verify --deep --strict "$APP_PATH"
           done
 
       - name: Build macOS DMG
