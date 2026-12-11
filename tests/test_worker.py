@@ -15,6 +15,7 @@ import pytest
 
 from DisplayCAL import config
 from DisplayCAL import localization as lang
+from DisplayCAL import worker as worker_module
 from DisplayCAL.argyll import (
     get_argyll_latest_version,
     get_argyll_util,
@@ -2004,3 +2005,49 @@ def test_get_device_id_decodes_xrandr_name_fallback(
     )
 
     assert worker.get_device_id() == "xrandr-DP-2"
+
+
+class TestWaitForSendBuffer:
+    """_wait_for_send_buffer must not wait forever (#866)."""
+
+    def _make_worker(self, alive=True):
+        worker = Worker()
+        worker.send_buffer = None
+        worker.subprocess_abort = False
+        worker.subprocess = SimpleNamespace(isalive=lambda: alive)
+        worker.log = lambda msg, **kwargs: None
+        return worker
+
+    def test_received_immediately(self):
+        worker = self._make_worker()
+        worker.send_buffer = " "
+        assert worker._wait_for_send_buffer(timeout=60) == "received"
+
+    def test_received_after_polls(self, monkeypatch):
+        worker = self._make_worker()
+        calls = {"n": 0}
+
+        def fake_sleep(seconds):
+            calls["n"] += 1
+            if calls["n"] >= 2:
+                worker.send_buffer = " "
+
+        monkeypatch.setattr(worker_module, "sleep", fake_sleep)
+        assert worker._wait_for_send_buffer(timeout=60) == "received"
+
+    def test_dead_subprocess(self):
+        worker = self._make_worker(alive=False)
+        assert worker._wait_for_send_buffer(timeout=60) == "dead"
+
+    def test_aborted(self, monkeypatch):
+        worker = self._make_worker()
+
+        def fake_sleep(seconds):
+            worker.subprocess_abort = True
+
+        monkeypatch.setattr(worker_module, "sleep", fake_sleep)
+        assert worker._wait_for_send_buffer(timeout=60) == "aborted"
+
+    def test_timeout(self):
+        worker = self._make_worker()
+        assert worker._wait_for_send_buffer(timeout=0) == "timeout"

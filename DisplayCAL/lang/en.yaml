@@ -1158,6 +1158,8 @@
   The profile “%s” is missing.
 "error.profile.file_not_created": |-
   No profile has been created.
+"error.send_buffer_timeout": |-
+  No keystroke was received from the measurement window in time. The measurement window may have stopped responding.
 "error.source_dest_same": |-
   Source and destination profile are the same.
 "error.spyderx.black_cal_offsets_too_high": |-

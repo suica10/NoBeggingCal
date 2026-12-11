@@ -329,6 +329,12 @@ INST_CAL_MSGS = [
 ]
 USE_WPOPEN = 0
 
+#: Upper bound for waiting for the UI to deliver a keystroke to a running
+#: measurement subprocess (see ``Worker._wait_for_send_buffer``). Generous
+#: because an untethered prompt may legitimately wait minutes for the user,
+#: but finite so a dead measurement window cannot wedge the run forever.
+SEND_BUFFER_WAIT_TIMEOUT = 600.0
+
 keycodes = {
     wx.WXK_NUMPAD0: ord("0"),
     wx.WXK_NUMPAD1: ord("1"),
@@ -8415,6 +8421,7 @@ BEGIN_DATA
                     pwdsent = False
                     authfailed = False
                     eof = False
+                    send_buffer_timed_out = False
                     while 1:
                         if loop < 1 and sudo:
                             curpatterns = ["Password:", *patterns]
@@ -8459,14 +8466,15 @@ BEGIN_DATA
                             ]:
                                 # Wait for the keypress
                                 self.log(f"{APPNAME}: Waiting for send buffer")
-                                while not self.send_buffer:
-                                    if not self.subprocess.isalive():
-                                        self.log(
-                                            f"{APPNAME}: Subprocess no longer alive "
-                                            f"(unknown reason)"
-                                        )
-                                        break
-                                    sleep(0.05)
+                                send_buffer_status = self._wait_for_send_buffer()
+                                if send_buffer_status == "timeout":
+                                    send_buffer_timed_out = True
+                                    # Ask the subprocess to give up so the
+                                    # wait-for-exit below can complete
+                                    self._safe_send("\x1b")
+                                    break
+                                if send_buffer_status == "aborted":
+                                    break
                                 self.log(
                                     f"{APPNAME}: Send buffer received: "
                                     f"{self.send_buffer}"
@@ -8501,6 +8509,8 @@ BEGIN_DATA
                     self.retcode = self.subprocess.exitstatus
                     if authfailed:
                         raise Error(lang.getstr("auth.failed"))
+                    if send_buffer_timed_out:
+                        raise Error(lang.getstr("error.send_buffer_timeout"))
                 else:
                     try:
                         if (
@@ -16621,6 +16631,37 @@ BEGIN_DATA
             finally:
                 self.subprocess_abort = prev_abort
                 self.output = prev_output
+
+    def _wait_for_send_buffer(self, timeout: float = SEND_BUFFER_WAIT_TIMEOUT) -> str:
+        """Wait until the UI delivers a keystroke via :meth:`safe_send`.
+
+        Polls ``self.send_buffer`` until it is filled, the subprocess dies,
+        an abort is requested, or ``timeout`` seconds elapse -- whichever
+        comes first. The bound matters when the measurement window is gone
+        (e.g. crashed natively) and nothing will ever fill the buffer: an
+        unbounded wait would hang the run forever.
+
+        Returns:
+            str: ``"received"`` if ``self.send_buffer`` was filled,
+                ``"dead"`` if the subprocess exited first, ``"aborted"``
+                if an abort was requested, or ``"timeout"`` if the deadline
+                elapsed with the buffer still empty.
+        """
+        deadline = time() + timeout
+        while not self.send_buffer:
+            if not self.subprocess.isalive():
+                self.log(f"{APPNAME}: Subprocess no longer alive (unknown reason)")
+                return "dead"
+            if getattr(self, "subprocess_abort", False) or getattr(
+                self, "thread_abort", False
+            ):
+                self.log(f"{APPNAME}: Aborting wait for send buffer")
+                return "aborted"
+            if time() >= deadline:
+                self.log(f"{APPNAME}: Timed out waiting for send buffer")
+                return "timeout"
+            sleep(0.05)
+        return "received"
 
     def safe_send(self, data):
         """Send data to the current subprocess, retrying if necessary.
