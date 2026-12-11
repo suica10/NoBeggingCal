@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import functools
 import os
 import sys
+import traceback
+from collections.abc import Callable
 
 import win32api
 import win32con
@@ -17,6 +20,35 @@ import win32gui
 
 from DisplayCAL.options import DEBUG, VERBOSE
 from DisplayCAL.wx_addons import IdFactory, wx
+
+
+def _wndproc_handler(
+    fallback: int,
+) -> Callable[[Callable[..., int]], Callable[..., int]]:
+    """Wrap a ``SysTrayIcon`` message-map handler.
+
+    pywin32 calls these handlers directly from its window procedure, so a
+    handler must always return an ``int``: an exception escaping, or a
+    ``None`` return, leaves the message unhandled at the C level. Log the
+    failure and return ``fallback`` (the handler's usual result) instead.
+    """
+
+    def decorator(func: Callable[..., int]) -> Callable[..., int]:
+        @functools.wraps(func)
+        def wrapper(
+            self: SysTrayIcon, hwnd: int, msg: int, wparam: int, lparam: int
+        ) -> int:
+            try:
+                result = func(self, hwnd, msg, wparam, lparam)
+            except Exception:
+                print(f"SysTrayIcon.{func.__name__}: exception in window procedure:")
+                traceback.print_exc()
+                return fallback
+            return result if isinstance(result, int) else fallback
+
+        return wrapper
+
+    return decorator
 
 
 class Menu(wx.EvtHandler):
@@ -399,6 +431,7 @@ class SysTrayIcon(wx.EvtHandler):
         )
         return menu
 
+    @_wndproc_handler(0)
     def OnCommand(self, hwnd: int, msg: int, wparam: int, lparam: int) -> int:  # noqa: N802
         """Handle the command event when a menu item is selected.
 
@@ -442,6 +475,7 @@ class SysTrayIcon(wx.EvtHandler):
         item.Menu.ProcessEvent(event)
         return 0
 
+    @_wndproc_handler(0)
     def OnDestroy(self, hwnd: int, msg: int, wparam: int, lparam: int) -> int:  # noqa: N802
         """Handle the window destroy event.
 
@@ -454,7 +488,11 @@ class SysTrayIcon(wx.EvtHandler):
         Returns:
             int: Always returns 0 to indicate the message was processed.
         """
-        self.Destroy()
+        try:
+            self.Destroy()
+        except Exception:
+            print("SysTrayIcon.OnDestroy: exception while destroying:")
+            traceback.print_exc()
         if not wx.GetApp() or not wx.GetApp().IsMainLoopRunning():
             win32gui.PostQuitMessage(0)
         return 0
@@ -484,6 +522,7 @@ class SysTrayIcon(wx.EvtHandler):
         """
         self.PopupMenu(self.CreatePopupMenu())
 
+    @_wndproc_handler(1)
     def OnTaskbarCreated(self, hwnd: int, msg: int, wparam: int, lparam: int) -> int:  # noqa: N802
         """Handle the taskbar created event.
 
@@ -504,6 +543,7 @@ class SysTrayIcon(wx.EvtHandler):
 
         return 1
 
+    @_wndproc_handler(1)
     def OnTaskbarNotify(  # noqa: N802
         self, hwnd: int, msg: int, wparam: int, lparam: int
     ) -> int:
