@@ -104,6 +104,33 @@ class TestWinregGetDisplayProfiles:
         )
         assert hdr in profiles
 
+    def test_sdr_mode_returns_only_sdr_slot(self, registry_with_both_profiles):
+        """advanced_color_active=False lists only ICMProfile entries (#1119)."""
+        icc, sdr, hdr = registry_with_both_profiles
+        profiles = icc._winreg_get_display_profiles(
+            _MONKEY, advanced_color_active=False
+        )
+        assert profiles == [sdr]
+
+    def test_advanced_color_mode_returns_only_ac_slot(
+        self, registry_with_both_profiles
+    ):
+        """advanced_color_active=True lists only ICMProfileAC entries (#1119)."""
+        icc, sdr, hdr = registry_with_both_profiles
+        profiles = icc._winreg_get_display_profiles(
+            _MONKEY, advanced_color_active=True
+        )
+        assert profiles == [hdr]
+
+    def test_advanced_color_mode_falls_back_to_sdr_slot(self, fake_registry):
+        """In Advanced Color mode without an ICMProfileAC association, the
+        SDR slot is listed instead of an empty list (#1119)."""
+        icc = fake_registry([("ICMProfile", ["sdr.icm"], 7)])
+        profiles = icc._winreg_get_display_profiles(
+            _MONKEY, advanced_color_active=True
+        )
+        assert profiles == ["sdr.icm"]
+
 
 # ---------------------------------------------------------------------------
 # _winreg_get_display_profile

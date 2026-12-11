@@ -131,6 +131,7 @@ def _winreg_get_display_profiles(
     monkey: list,
     current_user: bool = False,
     exclude_advanced_color: bool = False,
+    advanced_color_active: bool | None = None,
 ) -> list:
     """Get display profile filenames from Windows registry.
 
@@ -142,18 +143,23 @@ def _winreg_get_display_profiles(
             ICMProfileAC (the Windows HDR Calibration / Advanced Color profile
             slot).  Pass True when the display is not currently in HDR mode so
             the SDR profile is used instead.
+        advanced_color_active (bool | None): Whether the display is currently
+            in Advanced Color (HDR) mode. If True, only the ICMProfileAC slot
+            is returned, falling back to ICMProfile if it is empty. If False,
+            only ICMProfile is returned. None (default) keeps the legacy
+            behaviour of merging both slots into one list; callers that label
+            the last entry as the default must pass the display's actual mode
+            instead, because each slot has its own default (#1119).
 
     Returns:
         list: List of profile filenames.
     """
-    filenames = []
-    for name, slot_filenames in _winreg_get_display_profiles_by_slot(
-        monkey, current_user
-    ).items():
-        if name == "ICMProfileAC" and exclude_advanced_color:
-            continue
-        filenames.extend(slot_filenames)
-    return filenames
+    filenames_by_slot = _winreg_get_display_profiles_by_slot(monkey, current_user)
+    if exclude_advanced_color or advanced_color_active is False:
+        return filenames_by_slot["ICMProfile"]
+    if advanced_color_active:
+        return filenames_by_slot["ICMProfileAC"] or filenames_by_slot["ICMProfile"]
+    return filenames_by_slot["ICMProfile"] + filenames_by_slot["ICMProfileAC"]
 
 
 def _winreg_get_display_profiles_by_slot(

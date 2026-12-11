@@ -73,6 +73,8 @@ if sys.platform == "win32":
         USE_REGISTRY,
         enable_per_user_profiles,
         get_first_display_device,
+        get_gdi_device_name_for_devicekey,
+        is_advanced_color_enabled,
         per_user_profiles_isenabled,
     )
 
@@ -422,7 +424,20 @@ class ProfileAssociationsDialog(QDialog):
             current_user = False
             scope_changed = False
         monkey = device.DeviceKey.split("\\")[-2:]
-        profiles = _winreg_get_display_profiles(monkey, current_user)
+        # List only the slot matching the display's current mode so the first
+        # entry (labelled "(Default)" below) is that slot's default; merging
+        # both slots mislabels the Advanced Color default in SDR mode (#1119).
+        gdi_device_name = get_gdi_device_name_for_devicekey(device.DeviceKey)
+        advanced_color_active = (
+            is_advanced_color_enabled(gdi_device_name) if gdi_device_name else None
+        )
+        if advanced_color_active is None:
+            # Unknown state: list the SDR slot (mirrors the SDR preference of
+            # _winreg_get_display_profile) instead of merging both slots.
+            advanced_color_active = False
+        profiles = _winreg_get_display_profiles(
+            monkey, current_user, advanced_color_active=advanced_color_active
+        )
         profiles.reverse()
         profiles_changed = profiles != self.profiles
         if profiles_changed:
@@ -642,7 +657,12 @@ class ProfileAssociationsDialog(QDialog):
             # call WcsSetUsePerUserProfiles instead of setting the underlying
             # registry value directly)
             monkey = devicekey.split("\\")[-2:]
-            profiles = _winreg_get_display_profiles(monkey, True)
+            # Only re-associate ICMProfile (SDR) entries: set_display_profile
+            # manages the SDR slot via WCS, so including ICMProfileAC entries
+            # would copy Advanced Color profiles into the SDR list (#1119).
+            profiles = _winreg_get_display_profiles(
+                monkey, True, exclude_advanced_color=True
+            )
         else:
             profiles = []
         try:
