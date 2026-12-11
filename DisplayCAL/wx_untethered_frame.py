@@ -674,9 +674,18 @@ class UntetheredFrame(BaseFrame):
                 and is_white(row)
                 and is_white(self.cgats[0].DATA[self.index - 1])
             )
-            measurement_exceeds_delta = delta["E"] > getcfg("untethered.min_delta") or (
-                abs(delta["L"]) > getcfg("untethered.min_delta.lightness")
-                and abs(delta["C"]) < getcfg("untethered.max_delta.chroma")
+            measurement_exceeds_delta = (
+                delta["E"] > getcfg("untethered.min_delta")
+                or (
+                    abs(delta["L"]) > getcfg("untethered.min_delta.lightness")
+                    and abs(delta["C"]) < getcfg("untethered.max_delta.chroma")
+                )
+                # Near black, real linear-XYZ steps compress to Lab deltas far
+                # below the thresholds above; compare in linear XYZ there so
+                # dense near-black staircases do not stall forever (#865).
+                or colormath.near_black_measurement_settled(
+                    self.last_XYZ, XYZ, Lab1, Lab2
+                )
             )
             if consecutive_white_patch or measurement_exceeds_delta:
                 self.measure_count += 1

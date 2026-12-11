@@ -9,9 +9,12 @@ from DisplayCAL.colormath import (
     SMPTE240M_P,
     SRGB_P,
     Matrix3x3,
+    XYZ2Lab,
+    delta,
     get_cat_matrix,
     get_standard_illuminant,
     linmin,
+    near_black_measurement_settled,
     smooth_avg,
     smooth_avg_old,
     special_pow,
@@ -469,3 +472,52 @@ def test_linmin_handles_dict_xt():
     result = linmin(cp, xi, di, ftol, quadratic_func, fdata)
     assert cp[0] == pytest.approx(3.0, abs=1e-3)
     assert result == pytest.approx(0.0, abs=1e-6)
+
+
+# --- near_black_measurement_settled (#865) -----------------------------------
+#
+# Measured with a real i1Display3 in the #865 report: committed RGB(0,0,0)
+# vs. a reading at RGB(5,5,5). The Lab delta (ΔE ≈ 0.28) is far below the
+# untethered commit thresholds (ΔE > 1.5), so auto-advance stalled even
+# though the linear XYZ change is large and repeatable.
+
+_BLACK_XYZ = (0.005135, 0.006675, 0.000079)
+_GRAY5_XYZ = (0.011742, 0.011367, 0.017777)
+
+
+def _settled(last_xyz, xyz):
+    return near_black_measurement_settled(
+        last_xyz, xyz, XYZ2Lab(*last_xyz), XYZ2Lab(*xyz)
+    )
+
+
+def test_near_black_issue_data_is_settled():
+    lab_delta = delta(*(XYZ2Lab(*_BLACK_XYZ) + XYZ2Lab(*_GRAY5_XYZ)))
+    assert lab_delta["E"] < 1.5  # the stall: Lab gate can never fire here
+    assert _settled(_BLACK_XYZ, _GRAY5_XYZ) is True
+
+
+def test_near_black_identical_reading_is_not_settled():
+    assert _settled(_BLACK_XYZ, _BLACK_XYZ) is False
+
+
+def test_near_black_tiny_jitter_is_not_settled():
+    jitter = tuple(v + 0.0001 for v in _BLACK_XYZ)
+    assert _settled(_BLACK_XYZ, jitter) is False
+
+
+def test_near_black_zero_readings_are_not_settled():
+    assert _settled((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)) is False
+
+
+def test_near_black_single_code_step_is_settled():
+    # RGB 20 -> 21 under gamma 2.2 scales XYZ by ≈ 1.107
+    base = (0.30, 0.32, 0.34)
+    stepped = tuple(v * 1.107 for v in base)
+    assert _settled(base, stepped) is True
+
+
+def test_near_black_check_does_not_apply_to_midtones():
+    mid1 = (40.0, 42.0, 44.0)
+    mid2 = tuple(v * 1.1 for v in mid1)
+    assert _settled(mid1, mid2) is False

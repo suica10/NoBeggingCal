@@ -1604,6 +1604,65 @@ def XYZ2Lab_delta(  # noqa: N802
     return delta(l1, a1, b1, l2, a2, b2, method)
 
 
+#: Maximum L* for a patch to count as near-black in
+#: :func:`near_black_measurement_settled`. L* 12 corresponds to
+#: Y/Yn ≈ 0.013, i.e. roughly the darkest 35 of 255 code values.
+NEAR_BLACK_L_MAX = 12.0
+
+#: Minimum relative XYZ change (Euclidean distance between the two XYZ
+#: values, relative to the larger of their magnitudes) for a near-black
+#: reading to count as settled on a new patch. 0.08 ≈ one code-value step
+#: at RGB ≈ 20 under a gamma-2.2 transfer function.
+NEAR_BLACK_MIN_RELATIVE_XYZ_DELTA = 0.08
+
+#: Minimum absolute XYZ change (cd/m², the units spotread reports) for a
+#: near-black reading to count as settled. Rejects floating-point and
+#: instrument jitter when both readings are essentially zero.
+NEAR_BLACK_MIN_ABSOLUTE_XYZ_DELTA = 0.0025
+
+
+def near_black_measurement_settled(
+    last_xyz: list[float] | tuple[float, ...],
+    xyz: list[float] | tuple[float, ...],
+    last_lab: list[float] | tuple[float, ...],
+    lab: list[float] | tuple[float, ...],
+) -> bool:
+    """Check whether a near-black reading has clearly moved off the last patch.
+
+    Untethered measurement commits a patch when the reading differs enough
+    from the last committed patch. The Lab-space thresholds used for that
+    check are unsatisfiable near black: L* compression means a real step in
+    linear XYZ (e.g. RGB 0 to RGB 5, ΔE ≈ 0.28) stays far below them and
+    auto-advance stalls forever (#865). This companion check compares in
+    linear XYZ instead, but only applies when both patches are near-black
+    (L* below :data:`NEAR_BLACK_L_MAX`); mid-tone behaviour is unchanged.
+
+    Args:
+        last_xyz: XYZ of the last committed patch.
+        xyz: XYZ of the current reading.
+        last_lab: Lab of the last committed patch.
+        lab: Lab of the current reading.
+
+    Returns:
+        bool: True if both patches are near-black and the linear XYZ change
+            exceeds both the relative and absolute minima above.
+    """
+    if last_lab[0] >= NEAR_BLACK_L_MAX or lab[0] >= NEAR_BLACK_L_MAX:
+        return False
+    delta_length = math.sqrt(
+        sum((current - last) ** 2 for last, current in zip(last_xyz, xyz, strict=True))
+    )
+    if delta_length < NEAR_BLACK_MIN_ABSOLUTE_XYZ_DELTA:
+        return False
+    reference = max(
+        math.sqrt(sum(v * v for v in last_xyz)),
+        math.sqrt(sum(v * v for v in xyz)),
+    )
+    if reference <= 0:
+        return False
+    return delta_length >= NEAR_BLACK_MIN_RELATIVE_XYZ_DELTA * reference
+
+
 def is_similar_matrix(
     matrix1: Matrix3x3, matrix2: Matrix3x3, digits: float = 3
 ) -> bool:

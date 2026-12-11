@@ -190,6 +190,50 @@ def test_auto_advance_requires_two_settled_readings(window, cgats):
     assert window.finish_btn.isEnabled() is True
 
 
+_TI1_DARK = b"""CTI1
+
+NUMBER_OF_FIELDS 6
+BEGIN_DATA_FORMAT
+SAMPLE_ID RGB_R RGB_G RGB_B XYZ_X XYZ_Y XYZ_Z
+END_DATA_FORMAT
+NUMBER_OF_SETS 2
+BEGIN_DATA
+1 0.000000 0.000000 0.000000 0 0 0
+2 0.784314 0.784314 0.784314 0 0 0
+END_DATA
+"""
+
+
+def test_near_black_patch_commits_via_linear_xyz(window, tmp_path):
+    # Regression test for #865: RGB(0,0,0) -> RGB(5,5,5) measured ΔE ≈ 0.28,
+    # far below the Lab commit thresholds, so the patch could never commit
+    # and auto-advance stalled. The linear-XYZ near-black check must commit
+    # it (still requiring two settled readings in auto mode).
+    setcfg("untethered.measure.auto", 1)
+    path = tmp_path / "dark.ti1"
+    path.write_bytes(_TI1_DARK)
+    window.set_cgats(CGATS(str(path)))
+    window.parse_txt("key to take a reading\n")
+    window._measure_btn_handler()
+    window.parse_txt(
+        "Result is XYZ: 0.005135 0.006675 0.000079, "
+        "D50 Lab: 0.060294 -0.052535 0.102458\n"
+    )
+    assert window.measured == [0]
+    window.parse_txt("key to take a reading\n")
+    window.parse_txt(
+        "Result is XYZ: 0.011742 0.011367 0.017777, "
+        "D50 Lab: 0.102676 0.031582 -0.158596\n"
+    )
+    assert window.measured == [0]  # only one settled reading so far
+    window.parse_txt(
+        "Result is XYZ: 0.011742 0.011367 0.017777, "
+        "D50 Lab: 0.102676 0.031582 -0.158596\n"
+    )
+    assert window.measured == [0, 1]
+    assert window.finished is True
+
+
 def test_advancing_to_next_patch_refreshes_the_target_swatch(window, cgats):
     # Regression test: the instrument stays physically fixed on-screen for the
     # whole session -- only the displayed target colour is supposed to
