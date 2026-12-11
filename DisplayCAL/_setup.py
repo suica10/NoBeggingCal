@@ -75,6 +75,32 @@ def findall(directory: str = os.curdir) -> list[str]:
     return list(files)
 
 
+def _find_windows_openal_files() -> list[str]:
+    """Return the OpenAL DLLs to bundle in a Windows build, if present.
+
+    Looks in ``DisplayCAL/lib`` first (the directory prepended to PATH
+    for ``find_library`` below), then falls back to ``find_library``.
+    Returns an empty list (with a warning) when OpenAL is not available
+    on the build machine; pyglet's xaudio2 driver is the preferred
+    Windows backend and needs no bundled DLL.
+    """
+    bundled = {}
+    for dll in ("OpenAL32.dll", "wrap_oal.dll"):
+        in_lib = os.path.join(pydir, "lib", dll)
+        found = in_lib if os.path.isfile(in_lib) else ctypes.util.find_library(dll)
+        if found:
+            bundled[dll] = found
+    if "OpenAL32.dll" not in bundled:
+        print("WARNING: OpenAL32.dll not found!")
+        return []
+    files = [bundled["OpenAL32.dll"]]
+    if "wrap_oal.dll" in bundled:
+        files.append(bundled["wrap_oal.dll"])
+    else:
+        print("WARNING: wrap_oal.dll not found!")
+    return files
+
+
 import distutils.filelist
 
 distutils.filelist.findall = findall  # Fix findall bug in distutils
@@ -601,17 +627,9 @@ def _collect_data_files(
                     print("WARNING: SDL2 not found!")
             if "pyglet" not in config["excludes"]["all"]:
                 # OpenAL DLLs for pyglet
-                openal32 = ctypes.util.find_library("OpenAL32.dll")
-                wrap_oal = ctypes.util.find_library("wrap_oal.dll")
-                if openal32:
-                    oal = [openal32]
-                    if wrap_oal:
-                        oal.append(wrap_oal)
-                    else:
-                        print("WARNING: wrap_oal.dll not found!")
+                oal = _find_windows_openal_files()
+                if oal:
                     data_files.append((data, oal))
-                else:
-                    print("WARNING: OpenAL32.dll not found!")
         elif sys.platform != "darwin":
             # Linux
             data_files.append(

@@ -408,6 +408,12 @@ def _import_pyglet_media_keeping_app_delegate() -> None:
         util_mac.set_app_delegate(delegate)
 
 
+def _is_silent_pyglet_driver(driver: object) -> bool:
+    """Return True if ``driver`` is pyglet's silent (no-output) driver."""
+    cls = type(driver)
+    return cls.__name__ == "SilentDriver" and "silent" in cls.__module__
+
+
 def _init_pyglet() -> None:
     """Initialize pyglet audio subsystem."""
     global _SERVER, _LIB, _LIB_VERSION, pyglet
@@ -434,8 +440,17 @@ def _init_pyglet() -> None:
         # Work around localization preventing fallback to RIFFSourceLoader
         pyglet.lib.LibraryLoader.darwin_not_found_error = ""
         pyglet.lib.LibraryLoader.linux_not_found_error = ""
-        # Set audio driver preference
-        pyglet.options["audio"] = ("pulse", "openal", "directsound", "silent")
+        # Set audio driver preference. xaudio2 must come first on Windows:
+        # it is pyglet's default first choice there and needs no bundled
+        # OpenAL DLL, so a build without OpenAL32.dll still gets sound
+        # instead of falling through to the silent driver.
+        pyglet.options["audio"] = (
+            "xaudio2",
+            "pulse",
+            "openal",
+            "directsound",
+            "silent",
+        )
         # pyglet's GStreamer decoder runs a GLib main loop on the default
         # main context in a background thread as soon as pyglet.media is
         # imported. That thread then also dispatches the GTK timers wx (and
@@ -447,6 +462,20 @@ def _init_pyglet() -> None:
             _import_pyglet_media_keeping_app_delegate()
         _SERVER = pyglet.media
         _LIB_VERSION = pyglet.version
+        # pyglet silently substitutes its silent driver when no real
+        # backend loads. Sounds would then never be heard while init()
+        # believes pyglet succeeded, so report failure instead and let
+        # init() fall through to the next backend (SDL/pyo/wx).
+        get_driver = getattr(pyglet.media, "get_audio_driver", None)
+        if get_driver is not None:
+            try:
+                driver = get_driver()
+            except Exception:
+                driver = None
+            if _is_silent_pyglet_driver(driver):
+                _SERVER = None
+                _LIB = None
+                _LIB_VERSION = None
 
 
 def safe_init(
