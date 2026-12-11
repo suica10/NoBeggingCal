@@ -70,7 +70,14 @@ if TYPE_CHECKING:
 
 
 class _CallThread(QThread):
-    """Run a zero-argument callable off the GUI thread."""
+    """Run a zero-argument callable off the GUI thread.
+
+    :attr:`done` is emitted from the ``finished`` handler, after
+    :meth:`QThread.wait`, so delivery only happens once the native thread
+    has exited. Emitting from :meth:`run` instead would let a GUI slot run
+    (and drop the last reference) while the ``QThread`` is still finishing,
+    which Qt treats as fatal (#1046).
+    """
 
     #: Emitted with the callable's return value, or an ``Exception`` instance.
     done = Signal(object)
@@ -85,6 +92,7 @@ class _CallThread(QThread):
         #: -- as :func:`connect_madvr` does -- can read the outcome without
         #: needing a delivered (necessarily queued, cross-thread) signal.
         self.result: object = None
+        self.finished.connect(self._emit_done)
 
     def run(self) -> None:
         try:
@@ -92,7 +100,12 @@ class _CallThread(QThread):
         except Exception as exception:  # noqa: BLE001  (reported on GUI thread)
             result = exception
         self.result = result
-        self.done.emit(result)
+
+    def _emit_done(self) -> None:
+        # ``finished`` means ``run()`` has returned; ``wait()`` guarantees
+        # the native thread has fully exited before ``done`` is delivered.
+        self.wait()
+        self.done.emit(self.result)
 
 
 def prisma_upload_filename(lut3d_path: str) -> str:

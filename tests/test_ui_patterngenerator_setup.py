@@ -109,6 +109,55 @@ class _FakePatternGenerator:
             handler((None, {"name": name}))
 
 
+class TestCallThread:
+    """``done`` must only be delivered after the native thread has exited.
+
+    Regression test for #1046: emitting ``done`` from inside ``run()`` let a
+    GUI slot drop the last reference while the ``QThread`` was still
+    finishing, which Qt treats as fatal. A direct connection makes the slot
+    run wherever ``done`` is emitted, so ``isFinished()`` at delivery time
+    distinguishes the two placements deterministically.
+    """
+
+    def test_done_delivered_after_thread_finished(self, qapp):
+        from qtpy.QtCore import Qt
+
+        thread = pgs._CallThread(lambda: 42)
+        deliveries = []
+        thread.done.connect(
+            lambda result: deliveries.append((result, thread.isFinished())),
+            Qt.DirectConnection,
+        )
+
+        thread.start()
+
+        assert _spin_until(qapp, lambda: deliveries)
+        thread.wait()
+        assert deliveries == [(42, True)]
+
+    def test_done_delivers_exception_after_thread_finished(self, qapp):
+        from qtpy.QtCore import Qt
+
+        def _boom():
+            raise ValueError("boom")
+
+        thread = pgs._CallThread(_boom)
+        deliveries = []
+        thread.done.connect(
+            lambda result: deliveries.append((result, thread.isFinished())),
+            Qt.DirectConnection,
+        )
+
+        thread.start()
+
+        assert _spin_until(qapp, lambda: deliveries)
+        thread.wait()
+        assert len(deliveries) == 1
+        result, finished = deliveries[0]
+        assert isinstance(result, ValueError)
+        assert finished is True
+
+
 class TestPrismaUploadFilename:
     def test_uses_input_profile_basename(self, worker, tmp_path):
         setcfg("3dlut.input.profile", "/some/path/MyProfile.icc")
