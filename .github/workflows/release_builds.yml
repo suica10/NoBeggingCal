@@ -143,7 +143,20 @@ jobs:
           fetch-depth: 0
 
       - name: Install dependencies (${{ matrix.os }}-${{ matrix.architecture }})
-        run: brew install create-dmg gtk+3
+        run: |
+          # Homebrew pulls some dependency patches from ftp.gnu.org,
+          # whose mirrors intermittently time out (seen on the Intel
+          # runner twice on 2026-12-11); retry before giving up.
+          for attempt in 1 2 3; do
+            if brew install create-dmg gtk+3; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "brew install failed (attempt $attempt), retrying..."
+            sleep 30
+          done
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
@@ -220,6 +233,7 @@ jobs:
           ID="Developer ID Application: katsunori azuma (F8X8H9J6AY)"
           for APP_PATH in dist/*/DisplayCAL-*/*.app; do
             for ZIP in $(find "$APP_PATH" -name "python*.zip" -path "*Resources/lib*"); do
+              ZIP="$PWD/$ZIP"
               EX=$(mktemp -d)
               ditto -x -k "$ZIP" "$EX"
               # py2app's template stubs are build-time files, never used
